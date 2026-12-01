@@ -124,33 +124,47 @@ private:
   };
 
   template <typename T>
-  static constexpr VTableTy VtableFor{
-      [](const void *SR, ByConstRef<n_t> Stmt, ByConstRef<d_t> Node) -> l_t {
-        return static_cast<const T *>(SR)->resultAt(Stmt, Node);
-      },
-      [](const void *SR, ByConstRef<n_t> Stmt,
-         bool StripZero) -> std::unordered_map<d_t, l_t> {
-        return static_cast<const T *>(SR)->resultsAt(Stmt, StripZero);
-      },
-      [] {
-        std::set<d_t> (*IfdsResultsAt)(const void *, ByConstRef<n_t>) = nullptr;
+  static l_t resultAtThunk(const void *SR, ByConstRef<n_t> Stmt,
+                           ByConstRef<d_t> Node) {
+    return static_cast<const T *>(SR)->resultAt(Stmt, Node);
+  }
+  template <typename T>
+  static std::unordered_map<d_t, l_t>
+  resultsAtThunk(const void *SR, ByConstRef<n_t> Stmt, bool StripZero) {
+    return static_cast<const T *>(SR)->resultsAt(Stmt, StripZero);
+  }
+  template <typename T>
+  static std::set<d_t> ifdsResultsAtThunk(const void *SR,
+                                          ByConstRef<n_t> Stmt) {
+    return static_cast<const T *>(SR)->ifdsResultsAt(Stmt);
+  }
+  template <typename T> static size_t sizeThunk(const void *SR) noexcept {
+    return static_cast<const T *>(SR)->size();
+  }
+  template <typename T>
+  static bool containsNodeThunk(const void *SR, ByConstRef<n_t> Stmt) {
+    return static_cast<const T *>(SR)->containsNode(Stmt);
+  }
+  template <typename T>
+  static void foreachResultEntryThunk(
+      const void *SR,
+      llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) {
+    static_cast<const T *>(SR)->foreachResultEntry(Handler);
+  }
+
+  template <typename T>
+  static constexpr VTableTy VtableFor = {
+      &resultAtThunk<T>,
+      &resultsAtThunk<T>,
+      []() -> std::set<d_t> (*)(const void *, ByConstRef<n_t>) {
         if constexpr (std::is_same_v<BinaryDomain, l_t>) {
-          IfdsResultsAt = [](const void *SR, ByConstRef<n_t> Stmt) {
-            return static_cast<const T *>(SR)->ifdsResultsAt(Stmt);
-          };
+          return &ifdsResultsAtThunk<T>;
         }
-        return IfdsResultsAt;
+        return nullptr;
       }(),
-      [](const void *SR) noexcept -> size_t {
-        return static_cast<const T *>(SR)->size();
-      },
-      [](const void *SR, ByConstRef<n_t> Stmt) -> bool {
-        return static_cast<const T *>(SR)->containsNode(Stmt);
-      },
-      [](const void *SR,
-         llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) {
-        static_cast<const T *>(SR)->foreachResultEntry(Handler);
-      },
+      &sizeThunk<T>,
+      &containsNodeThunk<T>,
+      &foreachResultEntryThunk<T>,
   };
 
   const VTableTy *VT{};
