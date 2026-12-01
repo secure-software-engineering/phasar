@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ master, development ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # TODO test in tree build?
 # TODO test conan build
 jobs:
@@ -44,13 +48,14 @@ jobs:
             build: DebugLibdeps
           - os: ubuntu-24.04-arm
             build: DebugCov
+          - llvm-version: "23.1" # One coverage report is enough
+            build: DebugCov
 
     continue-on-error: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
           submodules: recursive
 
       - name: ccache  # This should always come after the actions/checkout step.

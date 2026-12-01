@@ -6,6 +6,9 @@ on:
   #   branches: [ development ]
 permissions:
   contents: write
+concurrency: # Deploy one at a time, in push order
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 jobs:
   build-and-deploy:
     if: github.repository == 'secure-software-engineering/phasar'
@@ -18,7 +21,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           submodules: recursive
 
       - name: Install Phasar Dependencies

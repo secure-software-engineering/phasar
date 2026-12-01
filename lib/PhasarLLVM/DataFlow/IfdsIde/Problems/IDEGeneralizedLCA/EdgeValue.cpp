@@ -94,31 +94,6 @@ EdgeValue::EdgeValue(const llvm::Value *Val) : VariantType(Top) {
   }
 }
 
-EdgeValue::EdgeValue(const EdgeValue &Ev) : VariantType(Ev.VariantType) {
-  switch (VariantType) {
-  case Top:
-    ValVariant = nullptr;
-    break;
-  case Integer:
-    ValVariant = std::get<llvm::APInt>(Ev.ValVariant);
-    break;
-  case FloatingPoint:
-    ValVariant = std::get<llvm::APFloat>(Ev.ValVariant);
-    break;
-  case String:
-    ValVariant = std::get<std::string>(Ev.ValVariant);
-    break;
-  }
-}
-
-EdgeValue &EdgeValue::operator=(const EdgeValue &Ev) {
-  this->~EdgeValue();
-  new (this) EdgeValue(Ev);
-  return *this;
-}
-
-EdgeValue::~EdgeValue() { ValVariant.~variant(); }
-
 EdgeValue::EdgeValue(llvm::APInt &&Vi) : VariantType(EdgeValue::Integer) {
   ValVariant = llvm::APInt(std::move(Vi));
 }
@@ -152,9 +127,8 @@ EdgeValue::EdgeValue(float Float) : VariantType(EdgeValue::FloatingPoint) {
   ValVariant = llvm::APFloat(Float);
 }
 
-EdgeValue::EdgeValue(std::string &&Vs) : VariantType(EdgeValue::String) {
-  ValVariant = std::string(Vs);
-}
+EdgeValue::EdgeValue(std::string Vs)
+    : ValVariant(std::move(Vs)), VariantType(EdgeValue::String) {}
 
 EdgeValue::EdgeValue(std::nullptr_t) : VariantType(EdgeValue::Top) {}
 bool EdgeValue::tryGetInt(int64_t &Res) const {
