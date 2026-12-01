@@ -5,6 +5,7 @@
 #include "phasar/Domain/AnalysisDomain.h"
 #include "phasar/Domain/BinaryDomain.h"
 #include "phasar/Utils/ByRef.h"
+#include "phasar/Utils/TypeTraits.h"
 
 #include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/IR/Instruction.h"
@@ -88,27 +89,15 @@ public:
     return VT->ContainsNode(Buffer.data(), Stmt);
   }
 
-  // TODO: Sync with LLVMSolverResults.h
   [[nodiscard]] l_t resultAtInLLVMSSA(const llvm::Instruction *Stmt,
-                                      ByConstRef<d_t> Node) const
-    requires std::is_same_v<N, const llvm::Instruction *>
-  {
-    if (const auto *Next = Stmt->getNextNode()) {
-      return resultAt(Next, Node);
-    }
-    return resultAt(Stmt, Node);
-  }
+                                      ByConstRef<d_t> Node,
+                                      bool AllowOverapproximation = false) const
+    requires same_as_decay<std::remove_pointer_t<n_t>, llvm::Instruction>;
 
   [[nodiscard]] std::unordered_map<d_t, l_t>
   resultsAtInLLVMSSA(const llvm::Instruction *Stmt,
-                     bool StripZero = false) const
-    requires std::is_same_v<N, const llvm::Instruction *>
-  {
-    if (const auto *Next = Stmt->getNextNode()) {
-      return resultsAt(Next, StripZero);
-    }
-    return resultsAt(Stmt, StripZero);
-  }
+                     bool AllowOverapproximation = false) const
+    requires same_as_decay<std::remove_pointer_t<n_t>, llvm::Instruction>;
 
   void foreachResultEntry(
       llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) const {
