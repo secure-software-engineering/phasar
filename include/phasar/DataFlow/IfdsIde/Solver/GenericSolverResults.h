@@ -1,6 +1,7 @@
 #ifndef PHASAR_DATAFLOW_IFDSIDE_SOLVER_GENERICSOLVERRESULTS_H
 #define PHASAR_DATAFLOW_IFDSIDE_SOLVER_GENERICSOLVERRESULTS_H
 
+#include "phasar/DataFlow/IfdsIde/Solver/IfdsIdeSolverResults.h"
 #include "phasar/Domain/AnalysisDomain.h"
 #include "phasar/Domain/BinaryDomain.h"
 #include "phasar/Utils/ByRef.h"
@@ -18,9 +19,6 @@
 #include <unordered_map>
 
 namespace psr {
-
-/// XXX (#734): When upgrading to C++20, create a concept checking valid
-/// SolverResults types
 
 /// \brief A type-erased version of the main functionality of SolverResults.
 /// Can be accepted by consumers that don't need deep access to the internals
@@ -118,6 +116,12 @@ public:
     VT->ForeachResultEntry(Buffer.data(), Handler);
   }
 
+  template <typename CFGTy>
+  void dumpResults(const CFGTy &CF,
+                   llvm::raw_ostream &OS = llvm::outs()) const {
+    psr::dumpIfdsIdeSolverResults(*this, CF, OS, "IFDS/IDE solver");
+  }
+
 private:
   struct VTableTy {
     l_t (*ResultAt)(const void *, ByConstRef<n_t>, ByConstRef<d_t>);
@@ -157,7 +161,8 @@ private:
       [](const void *SR,
          llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) {
         static_cast<const T *>(SR)->foreachResultEntry(Handler);
-      }};
+      },
+  };
 
   const VTableTy *VT{};
   alignas(alignof(void *)) std::array<std::byte, 3 * sizeof(void *)> Buffer{};
