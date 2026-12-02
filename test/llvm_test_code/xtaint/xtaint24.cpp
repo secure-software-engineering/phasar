@@ -33,6 +33,7 @@ int main() {
 // ifds-fieldsens-taint: /xtaint/xtaint24.cpp:19:12:
 
 // RUN: %phasar-cli --data-flow-analysis=monoifds-taint --module %llvm_test_code/xtaint/xtaint24_cpp_dbg.ll | FileCheck %s -check-prefix=monoifds-taint
+// monoifds-taint: /xtaint/xtaint24.cpp:18:12:
 // monoifds-taint: /xtaint/xtaint24.cpp:19:12:
 
 // RUN: %phasar-cli --data-flow-analysis=sparse-ifds-taint --module %llvm_test_code/xtaint/xtaint24_cpp_dbg.ll | FileCheck %s -check-prefix=sparse-ifds-taint
