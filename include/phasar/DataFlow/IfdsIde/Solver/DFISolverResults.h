@@ -10,6 +10,7 @@
  *****************************************************************************/
 
 #include "phasar/DataFlow/IfdsIde/Solver/DFISolverConfig.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IfdsIdeSolverResults.h"
 #include "phasar/Domain/BinaryDomain.h"
 #include "phasar/Utils/ByRef.h"
 #include "phasar/Utils/Compressor.h"
@@ -130,6 +131,10 @@ public:
         OS << "\tD: " << DToString(Data.Facts[Data.VtxFact[Vtx]]) << '\n';
       }
     }
+  }
+
+  void dumpResults(const auto &CF, llvm::raw_ostream &OS = llvm::outs()) const {
+    psr::dumpIfdsIdeSolverResults(*this, CF, OS, "DFISolver");
   }
 
   /// The vertex for Fact at Stmt, if Fact holds there

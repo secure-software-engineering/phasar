@@ -219,7 +219,8 @@ protected:
 
   /// Leaks are reported as side effects of the flow functions
   template <typename DFIConfigTy>
-  static void checkSameLeaksAsIterativeIDESolver(const llvm::Twine &File) {
+  static void checkSameLeaksAsIterativeIDESolver(const llvm::Twine &File,
+                                                 bool Dump = false) {
     psr::HelperAnalyses HA(File, EntryPoints);
     auto Config = psr::unittest::getDefaultConfig();
 
@@ -242,6 +243,10 @@ protected:
     compareResults(HA.getProjectIRDB(), ExpectedResults, Results);
     checkReachableFromSeeds(HA.getProjectIRDB(), Problem, Results,
                             Solver.getReachability());
+
+    if (Dump) {
+      Results.dumpResults(HA.getCFG());
+    }
   }
 };
 
