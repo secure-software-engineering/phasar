@@ -1,5 +1,14 @@
 #pragma once
 
+/******************************************************************************
+ * Copyright (c) 2026 Fabian Schiebel.
+ * All rights reserved. This program and the accompanying materials are made
+ * available under the terms of LICENSE.txt.
+ *
+ * Contributors:
+ *     Fabian Schiebel and others
+ *****************************************************************************/
+
 #include "phasar/ControlFlow/CFG.h"
 #include "phasar/Utils/Macros.h"
 #include "phasar/Utils/Printer.h"
@@ -27,14 +36,18 @@ concept IfdsIdeSolverResults =
       typename SRTy::l_t;
 
       { SR.resultAt(Inst, Fact) } -> std::convertible_to<typename SRTy::l_t>;
+
       {
         SR.resultsAt(Inst)
       } -> std::convertible_to<
           std::unordered_map<typename SRTy::d_t, typename SRTy::l_t>>;
+
       { SR.containsNode(Inst) } -> std::convertible_to<bool>;
+
       SR.foreachResultEntry(
           psr::DummyFn<std::tuple<typename SRTy::n_t, typename SRTy::d_t,
                                   typename SRTy::l_t>>{});
+
       /// Number of nodes (==insts) in the results
       { SR.size() } -> std::convertible_to<size_t>;
     };
