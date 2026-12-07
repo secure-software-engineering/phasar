@@ -1,9 +1,11 @@
 #ifndef PHASAR_DATAFLOW_IFDSIDE_SOLVER_GENERICSOLVERRESULTS_H
 #define PHASAR_DATAFLOW_IFDSIDE_SOLVER_GENERICSOLVERRESULTS_H
 
+#include "phasar/DataFlow/IfdsIde/Solver/IfdsIdeSolverResults.h"
 #include "phasar/Domain/AnalysisDomain.h"
 #include "phasar/Domain/BinaryDomain.h"
 #include "phasar/Utils/ByRef.h"
+#include "phasar/Utils/TypeTraits.h"
 
 #include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/IR/Instruction.h"
@@ -18,9 +20,6 @@
 #include <unordered_map>
 
 namespace psr {
-
-/// XXX (#734): When upgrading to C++20, create a concept checking valid
-/// SolverResults types
 
 /// \brief A type-erased version of the main functionality of SolverResults.
 /// Can be accepted by consumers that don't need deep access to the internals
@@ -90,32 +89,26 @@ public:
     return VT->ContainsNode(Buffer.data(), Stmt);
   }
 
-  // TODO: Sync with LLVMSolverResults.h
   [[nodiscard]] l_t resultAtInLLVMSSA(const llvm::Instruction *Stmt,
-                                      ByConstRef<d_t> Node) const
-    requires std::is_same_v<N, const llvm::Instruction *>
-  {
-    if (const auto *Next = Stmt->getNextNode()) {
-      return resultAt(Next, Node);
-    }
-    return resultAt(Stmt, Node);
-  }
+                                      ByConstRef<d_t> Node,
+                                      bool AllowOverapproximation = false) const
+    requires same_as_decay<std::remove_pointer_t<n_t>, llvm::Instruction>;
 
   [[nodiscard]] std::unordered_map<d_t, l_t>
   resultsAtInLLVMSSA(const llvm::Instruction *Stmt,
-                     bool StripZero = false) const
-    requires std::is_same_v<N, const llvm::Instruction *>
-  {
-    if (const auto *Next = Stmt->getNextNode()) {
-      return resultsAt(Next, StripZero);
-    }
-    return resultsAt(Stmt, StripZero);
-  }
+                     bool AllowOverapproximation = false) const
+    requires same_as_decay<std::remove_pointer_t<n_t>, llvm::Instruction>;
 
   void foreachResultEntry(
       llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) const {
     assert(VT != nullptr);
     VT->ForeachResultEntry(Buffer.data(), Handler);
+  }
+
+  template <typename CFGTy>
+  void dumpResults(const CFGTy &CF,
+                   llvm::raw_ostream &OS = llvm::outs()) const {
+    psr::dumpIfdsIdeSolverResults(*this, CF, OS, "IFDS/IDE solver");
   }
 
 private:
@@ -131,33 +124,48 @@ private:
   };
 
   template <typename T>
-  static constexpr VTableTy VtableFor{
-      [](const void *SR, ByConstRef<n_t> Stmt, ByConstRef<d_t> Node) -> l_t {
-        return static_cast<const T *>(SR)->resultAt(Stmt, Node);
-      },
-      [](const void *SR, ByConstRef<n_t> Stmt,
-         bool StripZero) -> std::unordered_map<d_t, l_t> {
-        return static_cast<const T *>(SR)->resultsAt(Stmt, StripZero);
-      },
-      [] {
-        std::set<d_t> (*IfdsResultsAt)(const void *, ByConstRef<n_t>) = nullptr;
+  static l_t resultAtThunk(const void *SR, ByConstRef<n_t> Stmt,
+                           ByConstRef<d_t> Node) {
+    return static_cast<const T *>(SR)->resultAt(Stmt, Node);
+  }
+  template <typename T>
+  static std::unordered_map<d_t, l_t>
+  resultsAtThunk(const void *SR, ByConstRef<n_t> Stmt, bool StripZero) {
+    return static_cast<const T *>(SR)->resultsAt(Stmt, StripZero);
+  }
+  template <typename T>
+  static std::set<d_t> ifdsResultsAtThunk(const void *SR,
+                                          ByConstRef<n_t> Stmt) {
+    return static_cast<const T *>(SR)->ifdsResultsAt(Stmt);
+  }
+  template <typename T> static size_t sizeThunk(const void *SR) noexcept {
+    return static_cast<const T *>(SR)->size();
+  }
+  template <typename T>
+  static bool containsNodeThunk(const void *SR, ByConstRef<n_t> Stmt) {
+    return static_cast<const T *>(SR)->containsNode(Stmt);
+  }
+  template <typename T>
+  static void foreachResultEntryThunk(
+      const void *SR,
+      llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) {
+    static_cast<const T *>(SR)->foreachResultEntry(Handler);
+  }
+
+  template <typename T>
+  static constexpr VTableTy VtableFor = {
+      &resultAtThunk<T>,
+      &resultsAtThunk<T>,
+      []() -> std::set<d_t> (*)(const void *, ByConstRef<n_t>) {
         if constexpr (std::is_same_v<BinaryDomain, l_t>) {
-          IfdsResultsAt = [](const void *SR, ByConstRef<n_t> Stmt) {
-            return static_cast<const T *>(SR)->ifdsResultsAt(Stmt);
-          };
+          return &ifdsResultsAtThunk<T>;
         }
-        return IfdsResultsAt;
+        return nullptr;
       }(),
-      [](const void *SR) noexcept -> size_t {
-        return static_cast<const T *>(SR)->size();
-      },
-      [](const void *SR, ByConstRef<n_t> Stmt) -> bool {
-        return static_cast<const T *>(SR)->containsNode(Stmt);
-      },
-      [](const void *SR,
-         llvm::function_ref<void(std::tuple<n_t, d_t, l_t>)> Handler) {
-        static_cast<const T *>(SR)->foreachResultEntry(Handler);
-      }};
+      &sizeThunk<T>,
+      &containsNodeThunk<T>,
+      &foreachResultEntryThunk<T>,
+  };
 
   const VTableTy *VT{};
   alignas(alignof(void *)) std::array<std::byte, 3 * sizeof(void *)> Buffer{};

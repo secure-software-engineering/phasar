@@ -17,13 +17,11 @@
 #ifndef PHASAR_DATAFLOW_IFDSIDE_SOLVERRESULTS_H
 #define PHASAR_DATAFLOW_IFDSIDE_SOLVERRESULTS_H
 
+#include "phasar/DataFlow/IfdsIde/Solver/IfdsIdeSolverResults.h"
 #include "phasar/Domain/BinaryDomain.h"
 #include "phasar/Utils/ByRef.h"
-#include "phasar/Utils/PAMMMacros.h"
-#include "phasar/Utils/Printer.h"
 #include "phasar/Utils/Table.h"
 #include "phasar/Utils/TypeTraits.h"
-#include "phasar/Utils/Utilities.h"
 
 #include <set>
 #include <type_traits>
@@ -36,18 +34,11 @@ class Value;
 } // namespace llvm
 
 namespace psr {
-// For sorting the results in dumpResults()
-std::string getMetaDataID(const llvm::Value *V);
 
 namespace detail {
 
-struct SolverResultsRoot {
-  PAMM_CATEGORY(SolverResults);
-  PAMM_TIMER(ResultsDumping, Full);
-};
-
 template <typename Derived, typename N, typename D, typename L>
-class SolverResultsBase : private SolverResultsRoot {
+class SolverResultsBase {
 
 public:
   using n_t = N;
@@ -165,50 +156,7 @@ public:
   template <typename ICFGTy>
   void dumpResults(const ICFGTy &ICF,
                    llvm::raw_ostream &OS = llvm::outs()) const {
-    using f_t = typename ICFGTy::f_t;
-
-    PAMM_SCOPED_TIMER(ResultsDumping);
-
-    OS << "\n***************************************************************\n"
-       << "*                  Raw IDESolver results                      *\n"
-       << "***************************************************************\n";
-    auto Cells = self().Results.cellVec();
-    if (Cells.empty()) {
-      OS << "No results computed!" << '\n';
-    } else {
-      std::sort(
-          Cells.begin(), Cells.end(), [](const auto &Lhs, const auto &Rhs) {
-            if constexpr (std::is_same_v<n_t, const llvm::Instruction *>) {
-              return StringIDLess{}(getMetaDataID(Lhs.getRowKey()),
-                                    getMetaDataID(Rhs.getRowKey()));
-            } else {
-              // If non-LLVM IR is used
-              return Lhs.getRowKey() < Rhs.getRowKey();
-            }
-          });
-      n_t Prev = n_t{};
-      n_t Curr = n_t{};
-      f_t PrevFn = f_t{};
-      f_t CurrFn = f_t{};
-      for (unsigned I = 0; I < Cells.size(); ++I) {
-        Curr = Cells[I].getRowKey();
-        CurrFn = ICF.getFunctionOf(Curr);
-        if (PrevFn != CurrFn) {
-          PrevFn = CurrFn;
-          OS << "\n\n============ Results for function '" +
-                    ICF.getFunctionName(CurrFn) + "' ============\n";
-        }
-        if (Prev != Curr) {
-          Prev = Curr;
-          std::string NString = NToString(Curr);
-          std::string Line(NString.size(), '-');
-          OS << "\n\nN: " << NString << "\n---" << Line << '\n';
-        }
-        OS << "\tD: " << DToString(Cells[I].getColumnKey())
-           << " | V: " << LToString(Cells[I].getValue()) << '\n';
-      }
-    }
-    OS << '\n';
+    psr::dumpIfdsIdeSolverResults(*this, ICF, OS, "IDESolver");
   }
 
   template <typename HandlerFn>

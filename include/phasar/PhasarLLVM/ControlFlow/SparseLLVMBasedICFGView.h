@@ -61,6 +61,9 @@ public:
     return advanceToNextUserImpl(Succ, valueOf(Fact));
   }
 
+  using LLVMBasedCFG::print;
+  using ICFGBase<SparseLLVMBasedICFGView>::print;
+
 private:
   [[nodiscard]] FunctionRange getAllFunctionsImpl() const;
   [[nodiscard]] f_t getFunctionImpl(llvm::StringRef Fun) const;
