@@ -174,8 +174,6 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><b>SolverResultsBase</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>SolverResultsRoot</b></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><b>template_arg</b></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>variant_idx</b></td></tr>
@@ -208,8 +206,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a512378e39a40dba379c9c754251c7252" id="r_a512378e39a40dba379c9c754251c7252"><td class="memTemplParams" colspan="2">template&lt;typename D , typename FFTy &gt; </td></tr>
 <tr class="memitem:a512378e39a40dba379c9c754251c7252"><td class="memTemplItemLeft" align="right" valign="top">&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacepsr_1_1detail.html#a512378e39a40dba379c9c754251c7252">AutoAddZeroFF</a> (FFTy, D) -&gt; AutoAddZeroFF&lt; std::decay_t&lt; D &gt;, std::decay_t&lt; FFTy &gt; &gt;</td></tr>
 <tr class="separator:a512378e39a40dba379c9c754251c7252"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab650c4207289e92dba6184e8ead71429" id="r_ab650c4207289e92dba6184e8ead71429"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepsr_1_1detail.html#ab650c4207289e92dba6184e8ead71429">resultsAtInLLVMSSAImpl</a> (const auto &amp;Self, const auto &amp;Stmt, <a class="el" href="classbool.html">bool</a> AllowOverapproximation)</td></tr>
-<tr class="separator:ab650c4207289e92dba6184e8ead71429"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adbeb989956ca03d1ded87ab9fc65d118" id="r_adbeb989956ca03d1ded87ab9fc65d118"><td class="memItemLeft" align="right" valign="top">decltype(auto)&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepsr_1_1detail.html#adbeb989956ca03d1ded87ab9fc65d118">resultsAtInLLVMSSAImpl</a> (const auto &amp;Self, const auto &amp;Stmt, <a class="el" href="classbool.html">bool</a> AllowOverapproximation)</td></tr>
+<tr class="separator:adbeb989956ca03d1ded87ab9fc65d118"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa5f80f5b73c021c8fada3ff6bffaffd6" id="r_aa5f80f5b73c021c8fada3ff6bffaffd6"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepsr_1_1detail.html#aa5f80f5b73c021c8fada3ff6bffaffd6">resultAtInLLVMSSAImpl</a> (const auto &amp;Self, const auto &amp;Stmt, const auto &amp;Fact, <a class="el" href="classbool.html">bool</a> AllowOverapproximation)</td></tr>
 <tr class="separator:aa5f80f5b73c021c8fada3ff6bffaffd6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a884f2fee0e2ce1b0d8c14b2f14c06f" id="r_a2a884f2fee0e2ce1b0d8c14b2f14c06f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbool.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepsr_1_1detail.html#a2a884f2fee0e2ce1b0d8c14b2f14c06f">definitelyContainsNoPointerImpl</a> (const llvm::Type *Ty) noexcept</td></tr>
@@ -626,20 +624,22 @@ template&lt;typename OS_t , typename... Args, size_t... Idx&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="LLVMSolverResults_8h_source.html#l00095">95</a> of file <a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="LLVMSolverResults_8h_source.html#l00098">98</a> of file <a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a>.</p>
 
 <p class="reference">References <a class="el" href="namespacepsr.html#ad5a75f4cae1c54079d849c1581cb3156">psr::llvmIRToString()</a>, <a class="el" href="Logger_8h_source.html#l00105">PHASAR_LOG_LEVEL</a>, and <a class="el" href="namespacepsr.html#a82d5602f1a01221f6825a0c8f980710baa4228a09dd66155de8e93a39245768bd">psr::Ret</a>.</p>
 
+<p class="reference">Referenced by <a class="el" href="LLVMSolverResults_8h_source.html#l00224">psr::GenericSolverResults&lt; N, D, L &gt;::resultAtInLLVMSSA()</a>.</p>
+
 </div>
 </div>
-<a id="ab650c4207289e92dba6184e8ead71429" name="ab650c4207289e92dba6184e8ead71429"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab650c4207289e92dba6184e8ead71429">&#9670;&#160;</a></span>resultsAtInLLVMSSAImpl()</h2>
+<a id="adbeb989956ca03d1ded87ab9fc65d118" name="adbeb989956ca03d1ded87ab9fc65d118"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbeb989956ca03d1ded87ab9fc65d118">&#9670;&#160;</a></span>resultsAtInLLVMSSAImpl()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">auto psr::detail::resultsAtInLLVMSSAImpl </td>
+          <td class="memname">decltype(auto) psr::detail::resultsAtInLLVMSSAImpl </td>
           <td>(</td>
           <td class="paramtype">const auto &amp;&#160;</td>
           <td class="paramname"><em>Self</em>, </td>
@@ -665,16 +665,18 @@ template&lt;typename OS_t , typename... Args, size_t... Idx&gt; </div>
 </div><div class="memdoc">
 <p>FIXME: This is not entirely correct: Does not skip ignored statements and does not work for backwards analyses. The right way would be to ask the ICFG, but we don't have a reference to it here yet (TODO!) </p>
 
-<p class="definition">Definition at line <a class="el" href="LLVMSolverResults_8h_source.html#l00032">32</a> of file <a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="LLVMSolverResults_8h_source.html#l00035">35</a> of file <a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a>.</p>
 
 <p class="reference">References <a class="el" href="namespacepsr.html#ad5a75f4cae1c54079d849c1581cb3156">psr::llvmIRToString()</a>, <a class="el" href="Logger_8h_source.html#l00105">PHASAR_LOG_LEVEL</a>, and <a class="el" href="namespacepsr.html#a82d5602f1a01221f6825a0c8f980710baa4228a09dd66155de8e93a39245768bd">psr::Ret</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="LLVMSolverResults_8h_source.html#l00215">psr::GenericSolverResults&lt; N, D, L &gt;::resultsAtInLLVMSSA()</a>.</p>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Dec 2 2026 10:59:04 for PhASAR by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Mon Dec 7 2026 18:34:56 for PhASAR by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

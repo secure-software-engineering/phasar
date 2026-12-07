@@ -11,10 +11,10 @@
 <!-- Node0 -->
 <g id="Node000000" class="node">
 <title>Node0</title>
-<g id="a_Node000000"><a xlink:href="classpsr_1_1pamm_1_1MinMaxCounter_3_01false_00_01Name_00_01Cat_01_4.html" target="_top" xlink:title=" ">
+<g id="a_Node000000"><a xlink:href="classpsr_1_1pamm_1_1MinMaxCounter.html" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="152,-30 0,-30 0,0 152,0 152,-30"/>
 <text text-anchor="start" x="8" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">psr::pamm::MinMaxCounter</text>
-<text text-anchor="middle" x="76" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; false, Name, Cat &gt;</text>
+<text text-anchor="middle" x="76" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">&lt; Enabled, Name, Cat &gt;</text>
 </a>
 </g>
 </g>

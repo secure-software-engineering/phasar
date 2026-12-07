@@ -200,7 +200,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span> </div>
 <div class="foldopen" id="foldopen00098" data-start="{" data-end="}">
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="classpsr_1_1DFISolver.html#a147fd96830165b2963c9f731e5039458">   98</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpsr_1_1DFISolver.html#a147fd96830165b2963c9f731e5039458">dumpResults</a>(llvm::raw_ostream &amp;OS = llvm::outs())<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <a class="code hl_function" href="classpsr_1_1DFISolver.html#ab77e3050d668350967293749660f5b12">getSolverResults</a>().dumpResults(OS);</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <a class="code hl_function" href="classpsr_1_1DFISolver.html#ab77e3050d668350967293749660f5b12">getSolverResults</a>().dumpResults(*ICF, OS);</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  }</div>
 </div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="comment"></span> </div>
@@ -573,8 +573,8 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aSparseCFGProvider_8h_html"><div class="ttname"><a href="SparseCFGProvider_8h.html">SparseCFGProvider.h</a></div></div>
 <div class="ttc" id="aUtilities_8h_html"><div class="ttname"><a href="Utilities_8h.html">Utilities.h</a></div></div>
 <div class="ttc" id="aclasspsr_1_1CsrGraph_html_a2dbfd0803672c8e1a43100269d118b71"><div class="ttname"><a href="classpsr_1_1CsrGraph.html#a2dbfd0803672c8e1a43100269d118b71">psr::CsrGraph::reversed</a></div><div class="ttdeci">static CsrGraph reversed(const CsrGraph &amp;G)</div><div class="ttdef"><b>Definition</b> <a href="CsrGraph_8h_source.html#l00070">CsrGraph.h:70</a></div></div>
-<div class="ttc" id="aclasspsr_1_1DFIReachability_html"><div class="ttname"><a href="classpsr_1_1DFIReachability.html">psr::DFIReachability</a></div><div class="ttdef"><b>Definition</b> <a href="DFISolverResults_8h_source.html#l00248">DFISolverResults.h:248</a></div></div>
-<div class="ttc" id="aclasspsr_1_1DFISolverResults_html"><div class="ttname"><a href="classpsr_1_1DFISolverResults.html">psr::DFISolverResults</a></div><div class="ttdef"><b>Definition</b> <a href="DFISolverResults_8h_source.html#l00186">DFISolverResults.h:187</a></div></div>
+<div class="ttc" id="aclasspsr_1_1DFIReachability_html"><div class="ttname"><a href="classpsr_1_1DFIReachability.html">psr::DFIReachability</a></div><div class="ttdef"><b>Definition</b> <a href="DFISolverResults_8h_source.html#l00253">DFISolverResults.h:253</a></div></div>
+<div class="ttc" id="aclasspsr_1_1DFISolverResults_html"><div class="ttname"><a href="classpsr_1_1DFISolverResults.html">psr::DFISolverResults</a></div><div class="ttdef"><b>Definition</b> <a href="DFISolverResults_8h_source.html#l00191">DFISolverResults.h:192</a></div></div>
 <div class="ttc" id="aclasspsr_1_1DFISolver_html"><div class="ttname"><a href="classpsr_1_1DFISolver.html">psr::DFISolver</a></div><div class="ttdef"><b>Definition</b> <a href="DFISolver_8h_source.html#l00056">DFISolver.h:57</a></div></div>
 <div class="ttc" id="aclasspsr_1_1DFISolver_html_a04f4f9a5a983593b7d1a946e334be729"><div class="ttname"><a href="classpsr_1_1DFISolver.html#a04f4f9a5a983593b7d1a946e334be729">psr::DFISolver::DFISolver</a></div><div class="ttdeci">DFISolver(ProblemTy *Problem, const ICFGTy *ICF, StaticSolverConfigTy Config={})</div><div class="ttdef"><b>Definition</b> <a href="DFISolver_8h_source.html#l00068">DFISolver.h:68</a></div></div>
 <div class="ttc" id="aclasspsr_1_1DFISolver_html_a0b801ac40fd990139799ddb6cb3a249f"><div class="ttname"><a href="classpsr_1_1DFISolver.html#a0b801ac40fd990139799ddb6cb3a249f">psr::DFISolver::n_t</a></div><div class="ttdeci">typename domain_t::n_t n_t</div><div class="ttdef"><b>Definition</b> <a href="DFISolver_8h_source.html#l00063">DFISolver.h:63</a></div></div>
@@ -593,7 +593,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclasspsr_1_1IFDSIDESolverConfig_html"><div class="ttname"><a href="classpsr_1_1IFDSIDESolverConfig.html">psr::IFDSIDESolverConfig</a></div><div class="ttdoc">Configuration options for the solving process of IFDS/IDE problems.</div><div class="ttdef"><b>Definition</b> <a href="IFDSIDESolverConfig_8h_source.html#l00043">IFDSIDESolverConfig.h:43</a></div></div>
 <div class="ttc" id="aclasspsr_1_1IFDSIDESolverConfig_html_a69101fd9aae79caac4ffe2f38b7d0405"><div class="ttname"><a href="classpsr_1_1IFDSIDESolverConfig.html#a69101fd9aae79caac4ffe2f38b7d0405">psr::IFDSIDESolverConfig::followReturnsPastSeeds</a></div><div class="ttdeci">constexpr bool followReturnsPastSeeds() const noexcept</div><div class="ttdef"><b>Definition</b> <a href="IFDSIDESolverConfig_8h_source.html#l00051">IFDSIDESolverConfig.h:51</a></div></div>
 <div class="ttc" id="aclasspsr_1_1MaybeUniquePtr_html"><div class="ttname"><a href="classpsr_1_1MaybeUniquePtr.html">psr::MaybeUniquePtr</a></div><div class="ttdef"><b>Definition</b> <a href="MaybeUniquePtr_8h_source.html#l00064">MaybeUniquePtr.h:65</a></div></div>
-<div class="ttc" id="aclasspsr_1_1OwningDFISolverResults_html"><div class="ttname"><a href="classpsr_1_1OwningDFISolverResults.html">psr::OwningDFISolverResults</a></div><div class="ttdoc">Owning variant of DFISolverResults.</div><div class="ttdef"><b>Definition</b> <a href="DFISolverResults_8h_source.html#l00207">DFISolverResults.h:208</a></div></div>
+<div class="ttc" id="aclasspsr_1_1OwningDFISolverResults_html"><div class="ttname"><a href="classpsr_1_1OwningDFISolverResults.html">psr::OwningDFISolverResults</a></div><div class="ttdoc">Owning variant of DFISolverResults.</div><div class="ttdef"><b>Definition</b> <a href="DFISolverResults_8h_source.html#l00212">DFISolverResults.h:213</a></div></div>
 <div class="ttc" id="aconceptpsr_1_1ICFG_html"><div class="ttname"><a href="conceptpsr_1_1ICFG.html">psr::ICFG</a></div><div class="ttdef"><b>Definition</b> <a href="ICFG_8h_source.html#l00024">ICFG.h:24</a></div></div>
 <div class="ttc" id="aconceptpsr_1_1IFDSProblem_html"><div class="ttname"><a href="conceptpsr_1_1IFDSProblem.html">psr::IFDSProblem</a></div><div class="ttdef"><b>Definition</b> <a href="IFDSProblem_8h_source.html#l00024">IFDSProblem.h:24</a></div></div>
 <div class="ttc" id="anamespacellvm_html"><div class="ttname"><a href="namespacellvm.html">llvm</a></div><div class="ttdef"><b>Definition</b> <a href="Strategies_8h_source.html#l00018">Strategies.h:18</a></div></div>
@@ -611,7 +611,7 @@ $(document).ready(function() { init_codefold(0); });
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Dec 2 2026 10:59:03 for PhASAR by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Mon Dec 7 2026 18:34:55 for PhASAR by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>

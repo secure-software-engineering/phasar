@@ -121,19 +121,21 @@ requires (!std::is_same_v&lt;<a class="el" href="classpsr_1_1GenericSolverResult
 <tr class="separator:a2fae95d065eeaad5e0721c5d5c7b4f6d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2ac9d4edd37c5e51cf46f6a17e0c3101" id="r_a2ac9d4edd37c5e51cf46f6a17e0c3101"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classbool.html">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#a2ac9d4edd37c5e51cf46f6a17e0c3101">containsNode</a> (<a class="el" href="namespacepsr.html#ab1fa2b63d3a5ab4934961480f678afea">ByConstRef</a>&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#a024bc050116ca6938ffa82ab79c3f5f9">n_t</a> &gt; Stmt) const</td></tr>
 <tr class="separator:a2ac9d4edd37c5e51cf46f6a17e0c3101"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a40fd2130d5616579cd21ea9412d71197" id="r_a40fd2130d5616579cd21ea9412d71197"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#a40fd2130d5616579cd21ea9412d71197">resultAtInLLVMSSA</a> (const llvm::Instruction *Stmt, <a class="el" href="namespacepsr.html#ab1fa2b63d3a5ab4934961480f678afea">ByConstRef</a>&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a> &gt; Node) const</td></tr>
-<tr class="separator:a40fd2130d5616579cd21ea9412d71197"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a73c778c25ee397a40c9dccf0fa2f709a" id="r_a73c778c25ee397a40c9dccf0fa2f709a"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a>, <a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#a73c778c25ee397a40c9dccf0fa2f709a">resultsAtInLLVMSSA</a> (const llvm::Instruction *Stmt, <a class="el" href="classbool.html">bool</a> StripZero=false) const</td></tr>
-<tr class="separator:a73c778c25ee397a40c9dccf0fa2f709a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad5388c0f25e5048563f5893865b58e56" id="r_ad5388c0f25e5048563f5893865b58e56"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#ad5388c0f25e5048563f5893865b58e56">resultAtInLLVMSSA</a> (const llvm::Instruction *Stmt, <a class="el" href="namespacepsr.html#ab1fa2b63d3a5ab4934961480f678afea">ByConstRef</a>&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a> &gt; Node, <a class="el" href="classbool.html">bool</a> AllowOverapproximation=false) const</td></tr>
+<tr class="separator:ad5388c0f25e5048563f5893865b58e56"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b6844d4f547346e525173673c73ef1b" id="r_a6b6844d4f547346e525173673c73ef1b"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a>, <a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#a6b6844d4f547346e525173673c73ef1b">resultsAtInLLVMSSA</a> (const llvm::Instruction *Stmt, <a class="el" href="classbool.html">bool</a> AllowOverapproximation=false) const</td></tr>
+<tr class="separator:a6b6844d4f547346e525173673c73ef1b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae13a931855955a9fe986f92826d8c851" id="r_ae13a931855955a9fe986f92826d8c851"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#ae13a931855955a9fe986f92826d8c851">foreachResultEntry</a> (llvm::function_ref&lt; void(std::tuple&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#a024bc050116ca6938ffa82ab79c3f5f9">n_t</a>, <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a>, <a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a> &gt;)&gt; Handler) const</td></tr>
 <tr class="separator:ae13a931855955a9fe986f92826d8c851"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a796b24ba242516b67bdf75b05775150d" id="r_a796b24ba242516b67bdf75b05775150d"><td class="memTemplParams" colspan="2">template&lt;typename CFGTy &gt; </td></tr>
+<tr class="memitem:a796b24ba242516b67bdf75b05775150d"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classpsr_1_1GenericSolverResults.html#a796b24ba242516b67bdf75b05775150d">dumpResults</a> (const CFGTy &amp;CF, llvm::raw_ostream &amp;OS=llvm::outs()) const</td></tr>
+<tr class="separator:a796b24ba242516b67bdf75b05775150d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename N, typename D, typename L&gt;<br />
 class psr::GenericSolverResults&lt; N, D, L &gt;</div><p>A type-erased version of the main functionality of <a class="el" href="classpsr_1_1SolverResults.html">SolverResults</a>. Can be accepted by consumers that don't need deep access to the internals (so, the usual ones). As we have now two kinds of solver-results (<a class="el" href="classpsr_1_1SolverResults.html">SolverResults</a> and <a class="el" href="classpsr_1_1IdBasedSolverResults.html">IdBasedSolverResults</a>), we need a common way of accessing them. </p>
-<p>XXX (#734): When upgrading to C++20, create a concept checking valid <a class="el" href="classpsr_1_1SolverResults.html">SolverResults</a> types </p>
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00030">30</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00029">29</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 </div><h2 class="groupheader">Member Typedef Documentation</h2>
 <a id="acc070adeb6ffc5b46b15919b061842bb" name="acc070adeb6ffc5b46b15919b061842bb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acc070adeb6ffc5b46b15919b061842bb">&#9670;&#160;</a></span>d_t</h2>
@@ -149,7 +151,7 @@ template&lt;typename N , typename D , typename L &gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00033">33</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00032">32</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
@@ -167,7 +169,7 @@ template&lt;typename N , typename D , typename L &gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00034">34</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00033">33</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
@@ -185,7 +187,7 @@ template&lt;typename N , typename D , typename L &gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00032">32</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00031">31</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
@@ -221,7 +223,7 @@ requires (!std::is_same_v&lt;<a class="el" href="classpsr_1_1GenericSolverResult
 <p>NOTE: Don't provide an operator= that constructs a <a class="el" href="classpsr_1_1GenericSolverResults.html" title="A type-erased version of the main functionality of SolverResults. Can be accepted by consumers that d...">GenericSolverResults</a> from a concrete <a class="el" href="classpsr_1_1SolverResults.html">SolverResults</a> object to prevent issues with object lifetime. Probably that can be mitigated with use of std::launder, but for now, we don't need this complexity </p>
 <p>NOTE: We reinterpret the bytes of the <code>Buffer</code> as <code>type</code>, so it better be properly aligned</p>
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00043">43</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00042">42</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
@@ -252,7 +254,51 @@ template&lt;typename N , typename D , typename L &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00089">89</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00088">88</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+
+</div>
+</div>
+<a id="a796b24ba242516b67bdf75b05775150d" name="a796b24ba242516b67bdf75b05775150d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a796b24ba242516b67bdf75b05775150d">&#9670;&#160;</a></span>dumpResults()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename N , typename D , typename L &gt; </div>
+<div class="memtemplate">
+template&lt;typename CFGTy &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classpsr_1_1GenericSolverResults.html">psr::GenericSolverResults</a>&lt; N, D, L &gt;::dumpResults </td>
+          <td>(</td>
+          <td class="paramtype">const CFGTy &amp;&#160;</td>
+          <td class="paramname"><em>CF</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">llvm::raw_ostream &amp;&#160;</td>
+          <td class="paramname"><em>OS</em> = <code>llvm::outs()</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00109">109</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+
+<p class="reference">References <a class="el" href="IfdsIdeSolverResults_8h_source.html#l00061">psr::dumpIfdsIdeSolverResults()</a>.</p>
 
 </div>
 </div>
@@ -282,7 +328,7 @@ template&lt;typename N , typename D , typename L &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00115">115</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00102">102</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
@@ -312,7 +358,7 @@ template&lt;typename N , typename D , typename L &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00076">76</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00075">75</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
@@ -352,25 +398,21 @@ template&lt;typename N , typename D , typename L &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00065">65</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="GenericSolverResults_8h_source.html#l00094">psr::GenericSolverResults&lt; N, D, L &gt;::resultAtInLLVMSSA()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00064">64</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
-<a id="a40fd2130d5616579cd21ea9412d71197" name="a40fd2130d5616579cd21ea9412d71197"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a40fd2130d5616579cd21ea9412d71197">&#9670;&#160;</a></span>resultAtInLLVMSSA()</h2>
+<a id="ad5388c0f25e5048563f5893865b58e56" name="ad5388c0f25e5048563f5893865b58e56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5388c0f25e5048563f5893865b58e56">&#9670;&#160;</a></span>resultAtInLLVMSSA()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename N , typename D , typename L &gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
+template&lt;typename N , typename D , typename L &gt; <br />
+requires same_as_decay&lt;std::remove_pointer_t&lt;<a class="el" href="classpsr_1_1GenericSolverResults.html#a024bc050116ca6938ffa82ab79c3f5f9">n_t</a>&gt;, llvm::Instruction&gt;</div>
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a> <a class="el" href="classpsr_1_1GenericSolverResults.html">psr::GenericSolverResults</a>&lt; N, D, L &gt;::resultAtInLLVMSSA </td>
+          <td class="memname">auto <a class="el" href="classpsr_1_1GenericSolverResults.html">psr::GenericSolverResults</a>&lt; N, D, L &gt;::resultAtInLLVMSSA </td>
           <td>(</td>
           <td class="paramtype">const llvm::Instruction *&#160;</td>
           <td class="paramname"><em>Stmt</em>, </td>
@@ -379,7 +421,13 @@ template&lt;typename N , typename D , typename L &gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="namespacepsr.html#ab1fa2b63d3a5ab4934961480f678afea">ByConstRef</a>&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a> &gt;&#160;</td>
-          <td class="paramname"><em>Node</em>&#160;</td>
+          <td class="paramname"><em>Node</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classbool.html">bool</a>&#160;</td>
+          <td class="paramname"><em>AllowOverapproximation</em> = <code>false</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -387,16 +435,11 @@ template&lt;typename N , typename D , typename L &gt; </div>
           <td></td><td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00094">94</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="LLVMSolverResults_8h_source.html#l00224">224</a> of file <a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a>.</p>
 
-<p class="reference">References <a class="el" href="GenericSolverResults_8h_source.html#l00065">psr::GenericSolverResults&lt; N, D, L &gt;::resultAt()</a>.</p>
+<p class="reference">References <a class="el" href="LLVMSolverResults_8h_source.html#l00098">psr::detail::resultAtInLLVMSSAImpl()</a>.</p>
 
 </div>
 </div>
@@ -436,25 +479,23 @@ template&lt;typename N , typename D , typename L &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00071">71</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00070">70</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="IDEInstInteractionAnalysis_8h_source.html#l01068">psr::IDEInstInteractionAnalysisT&lt; EdgeFactType, SyntacticAnalysisOnly, EnableIndirectTaints &gt;::emitTextReport()</a>, <a class="el" href="IDETypeStateAnalysis_8h_source.html#l00472">psr::IDETypeStateAnalysis&lt; TypeStateDescriptionTy &gt;::emitTextReport()</a>, and <a class="el" href="GenericSolverResults_8h_source.html#l00105">psr::GenericSolverResults&lt; N, D, L &gt;::resultsAtInLLVMSSA()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="IDEInstInteractionAnalysis_8h_source.html#l01068">psr::IDEInstInteractionAnalysisT&lt; EdgeFactType, SyntacticAnalysisOnly, EnableIndirectTaints &gt;::emitTextReport()</a>, and <a class="el" href="IDETypeStateAnalysis_8h_source.html#l00472">psr::IDETypeStateAnalysis&lt; TypeStateDescriptionTy &gt;::emitTextReport()</a>.</p>
 
 </div>
 </div>
-<a id="a73c778c25ee397a40c9dccf0fa2f709a" name="a73c778c25ee397a40c9dccf0fa2f709a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a73c778c25ee397a40c9dccf0fa2f709a">&#9670;&#160;</a></span>resultsAtInLLVMSSA()</h2>
+<a id="a6b6844d4f547346e525173673c73ef1b" name="a6b6844d4f547346e525173673c73ef1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b6844d4f547346e525173673c73ef1b">&#9670;&#160;</a></span>resultsAtInLLVMSSA()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;typename N , typename D , typename L &gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
+template&lt;typename N , typename D , typename L &gt; <br />
+requires same_as_decay&lt;std::remove_pointer_t&lt;<a class="el" href="classpsr_1_1GenericSolverResults.html#a024bc050116ca6938ffa82ab79c3f5f9">n_t</a>&gt;, llvm::Instruction&gt;</div>
       <table class="memname">
         <tr>
-          <td class="memname">std::unordered_map&lt; <a class="el" href="classpsr_1_1GenericSolverResults.html#acc070adeb6ffc5b46b15919b061842bb">d_t</a>, <a class="el" href="classpsr_1_1GenericSolverResults.html#a9164281871490b853cfc5c08b7194371">l_t</a> &gt; <a class="el" href="classpsr_1_1GenericSolverResults.html">psr::GenericSolverResults</a>&lt; N, D, L &gt;::resultsAtInLLVMSSA </td>
+          <td class="memname">auto <a class="el" href="classpsr_1_1GenericSolverResults.html">psr::GenericSolverResults</a>&lt; N, D, L &gt;::resultsAtInLLVMSSA </td>
           <td>(</td>
           <td class="paramtype">const llvm::Instruction *&#160;</td>
           <td class="paramname"><em>Stmt</em>, </td>
@@ -463,7 +504,7 @@ template&lt;typename N , typename D , typename L &gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classbool.html">bool</a>&#160;</td>
-          <td class="paramname"><em>StripZero</em> = <code>false</code>&#160;</td>
+          <td class="paramname"><em>AllowOverapproximation</em> = <code>false</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -471,16 +512,11 @@ template&lt;typename N , typename D , typename L &gt; </div>
           <td></td><td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00105">105</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="LLVMSolverResults_8h_source.html#l00215">215</a> of file <a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a>.</p>
 
-<p class="reference">References <a class="el" href="GenericSolverResults_8h_source.html#l00071">psr::GenericSolverResults&lt; N, D, L &gt;::resultsAt()</a>.</p>
+<p class="reference">References <a class="el" href="LLVMSolverResults_8h_source.html#l00035">psr::detail::resultsAtInLLVMSSAImpl()</a>.</p>
 
 </div>
 </div>
@@ -509,17 +545,18 @@ template&lt;typename N , typename D , typename L &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00084">84</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="GenericSolverResults_8h_source.html#l00083">83</a> of file <a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a>.</p>
 
 </div>
 </div>
-<hr/>The documentation for this class was generated from the following file:<ul>
+<hr/>The documentation for this class was generated from the following files:<ul>
 <li>include/phasar/DataFlow/IfdsIde/Solver/<a class="el" href="GenericSolverResults_8h_source.html">GenericSolverResults.h</a></li>
+<li>include/phasar/PhasarLLVM/DataFlow/IfdsIde/<a class="el" href="LLVMSolverResults_8h_source.html">LLVMSolverResults.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Dec 2 2026 10:59:04 for PhASAR by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
+Generated on Mon Dec 7 2026 18:34:56 for PhASAR by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
 </small></address>
 </body>
 </html>
