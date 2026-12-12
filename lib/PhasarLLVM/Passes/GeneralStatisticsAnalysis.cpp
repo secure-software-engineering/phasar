@@ -31,6 +31,7 @@
 using namespace psr;
 
 static bool isAddressTaken(const llvm::Function &Fun) noexcept {
+  // TODO: Sync with Resolver::isAddressTakenFunction
   for (const auto &Use : Fun.uses()) {
     const auto *Call = llvm::dyn_cast<llvm::CallBase>(Use.getUser());
     if (!Call || Use.get() != Call->getCalledOperand()) {
@@ -68,10 +69,10 @@ GeneralStatisticsAnalysis::runOnModule(const llvm::Module &M) {
         Stats.TotalNumPredecessorBBs += PredSize;
         Stats.TotalNumSuccessorBBs += SuccSize;
         if (PredSize > Stats.MaxNumPredecessorBBs) {
-          ++Stats.MaxNumPredecessorBBs;
+          Stats.MaxNumPredecessorBBs = PredSize;
         }
         if (SuccSize > Stats.MaxNumSuccessorBBs) {
-          ++Stats.MaxNumSuccessorBBs;
+          Stats.MaxNumSuccessorBBs = SuccSize;
         }
       }
 
@@ -85,10 +86,10 @@ GeneralStatisticsAnalysis::runOnModule(const llvm::Module &M) {
           Stats.TotalNumOperands += NumOps;
           Stats.TotalNumUses += NumUses;
           if (NumOps > Stats.MaxNumOperands) {
-            ++Stats.MaxNumOperands;
+            Stats.MaxNumOperands = NumOps;
           }
           if (NumUses > Stats.MaxNumUses) {
-            ++Stats.MaxNumUses;
+            Stats.MaxNumUses = NumUses;
           }
           if (NumUses > 1) {
             ++Stats.NumInstWithMultipleUses;
@@ -187,10 +188,6 @@ GeneralStatisticsAnalysis::runOnModule(const llvm::Module &M) {
       ++Stats.ExternalGlobals;
     }
   }
-  // register stuff in PAMM
-  // For performance reasons (and out of sheer convenience) we simply initialize
-  // the counter with the values of the counter varibles, i.e. PAMM simply
-  // holds the results.
 
   // Using the logging guard explicitly since we are printing allocated types
   // manually
@@ -241,6 +238,8 @@ void GeneralStatistics::printAsJson(llvm::raw_ostream &OS) const {
   Json["DebugIntrinsics"] = DebugIntrinsics;
   Json["Switches"] = Switches;
   Json["GetElementPtrs"] = GetElementPtrs;
+  Json["Loads"] = LoadInstructions;
+  Json["Stores"] = StoreInstructions;
   Json["PhiNodes"] = PhiNodes;
   Json["LandingPads"] = LandingPads;
   Json["BasicBlocks"] = BasicBlocks;
