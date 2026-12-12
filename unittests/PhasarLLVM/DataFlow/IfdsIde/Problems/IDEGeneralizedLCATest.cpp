@@ -9,7 +9,7 @@
 
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEGeneralizedLCA/IDEGeneralizedLCA.h"
 
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEGeneralizedLCA/EdgeValue.h"
 #include "phasar/PhasarLLVM/HelperAnalyses.h"
 #include "phasar/PhasarLLVM/Passes/ValueAnnotationPass.h"
@@ -44,7 +44,7 @@ protected:
 
   std::optional<HelperAnalyses> HA;
   std::optional<IDEGeneralizedLCA> LCAProblem;
-  std::unique_ptr<IDESolver<IDEGeneralizedLCADomain>> LCASolver;
+  std::unique_ptr<IterativeIDESolver<IDEGeneralizedLCA>> LCASolver;
 
   static constexpr size_t MaxSetSize = 2;
 
@@ -55,7 +55,7 @@ protected:
     HA.emplace(PathToLLFiles + LLFile, std::vector{"main"s});
     LCAProblem = createAnalysisProblem<IDEGeneralizedLCA>(
         *HA, std::vector{"main"s}, MaxSetSize);
-    LCASolver = std::make_unique<IDESolver<IDEGeneralizedLCADomain>>(
+    LCASolver = std::make_unique<IterativeIDESolver<IDEGeneralizedLCA>>(
         &*LCAProblem, &HA->getICFG());
 
     LCASolver->solve();
@@ -78,7 +78,7 @@ protected:
       ASSERT_TRUE(Inst) << "Cannot map location " << InstLoc.str()
                         << " to LLVM";
 
-      auto Result = LCASolver->resultAt(Inst, Var);
+      auto Result = LCASolver->getSolverResults().resultAt(Inst, Var);
       EXPECT_EQ(EVal, Result)
           << "At VarLoc: " << VarLoc.str() << ", InstLoc: " << InstLoc.str()
           << ";\n  aka. Var: " << llvmIRToString(Var)
