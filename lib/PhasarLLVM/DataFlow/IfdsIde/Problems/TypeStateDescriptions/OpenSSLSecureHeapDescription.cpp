@@ -52,8 +52,8 @@ const OpenSSLSecureHeapState OpenSSLSecureHeapDescription::Delta[5][6] = {
      OpenSSLSecureHeapState::FREED, OpenSSLSecureHeapState::ERROR},
 };
 OpenSSLSecureHeapDescription::OpenSSLSecureHeapDescription(
-    IDESolver<IDESecureHeapPropagationAnalysisDomain>
-        &SecureHeapPropagationResults)
+    GenericSolverResultsFor<IDESecureHeapPropagationAnalysisDomain>
+        SecureHeapPropagationResults)
     : SecureHeapPropagationResults(SecureHeapPropagationResults) {}
 
 bool OpenSSLSecureHeapDescription::isFactoryFunction(llvm::StringRef F) const {

@@ -7,7 +7,7 @@
  *     Philipp Schubert, Fabian Schiebel and others
  *****************************************************************************/
 
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/DataFlow/IfdsIde/SolverResults.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
@@ -38,8 +38,8 @@ protected:
   OpenSSLSecureMemoryDescription Desc{};
   std::optional<IDETypeStateAnalysis<OpenSSLSecureMemoryDescription>> TSProblem;
   std::optional<
-      OwningSolverResults<const llvm::Instruction *, const llvm::Value *,
-                          OpenSSLSecureMemoryDescription::State>>
+      OwningIdBasedSolverResults<const llvm::Instruction *, const llvm::Value *,
+                                 OpenSSLSecureMemoryDescription::State>>
       SR;
 
   enum OpenSSLSecureMemoryState {
@@ -57,7 +57,7 @@ protected:
     TSProblem = createAnalysisProblem<
         IDETypeStateAnalysis<OpenSSLSecureMemoryDescription>>(*HA, &Desc,
                                                               EntryPoints);
-    SR = solveIDEProblem(*TSProblem, HA->getICFG());
+    SR = IterativeIDESolver(&*TSProblem, &HA->getICFG()).solve();
   }
 
   /**
