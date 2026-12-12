@@ -3,12 +3,15 @@
 #include "phasar/Config/Configuration.h"
 #include "phasar/ControlFlow/CallGraphAnalysisType.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
+#include "phasar/PhasarLLVM/ControlFlow/Resolver/Resolver.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
 #include "phasar/PhasarLLVM/Pointer/LLVMAliasSet.h"
 #include "phasar/PhasarLLVM/TypeHierarchy/DIBasedTypeHierarchy.h"
 #include "phasar/PhasarLLVM/Utils/LLVMShorthands.h"
 
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/IR/DebugInfoMetadata.h"
+#include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instruction.h"
 #include "llvm/Support/raw_ostream.h"
 
@@ -125,6 +128,32 @@ TEST(LLVMBasedICFG_OTFTest, FunctionPtrCall_3) {
   ASSERT_EQ(Callees.size(), 1U)
       << "Computed  Callees: " << printCallees(Callees);
   ASSERT_EQ(llvm::is_contained(Callees, Foo), 1U);
+}
+
+TEST(LLVMBasedICFG_OTFTest,
+     KeepsTypedReceiverWhenAnotherInlineContextErasesThePointer) {
+  LLVMProjectIRDB IRDB(unittest::PathToLLTestFiles +
+                       "call_graphs/virtual_receiver_context_o2_cpp_dbg.ll");
+  const auto *Destroy = IRDB.getFunctionDefinition("destroy_target");
+  ASSERT_NE(Destroy, nullptr);
+
+  size_t Calls = 0;
+  for (const auto &Inst : llvm::instructions(Destroy)) {
+    const auto *Call = llvm::dyn_cast<llvm::CallBase>(&Inst);
+    if (!Call || !Call->isIndirectCall()) {
+      continue;
+    }
+    ++Calls;
+
+    // The same pointer is also described as void* by an inlined helper.
+    const auto *Type = getReceiverType(Call);
+    ASSERT_NE(Type, nullptr);
+    EXPECT_EQ(Type->getName(), "Target");
+    const auto *Namespace = llvm::dyn_cast<llvm::DINamespace>(Type->getScope());
+    ASSERT_NE(Namespace, nullptr);
+    EXPECT_EQ(Namespace->getName(), "api");
+  }
+  EXPECT_EQ(Calls, 1U);
 }
 
 int main(int Argc, char **Argv) {

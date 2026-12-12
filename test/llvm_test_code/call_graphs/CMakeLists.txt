@@ -58,3 +58,6 @@ endforeach(TEST_SRC)
 foreach(TEST_SRC ${NoMem2regSources})
   generate_ll_file(FILE ${TEST_SRC} DEBUG)
 endforeach(TEST_SRC)
+
+# One pointer has typed and erased debug users in distinct inline contexts.
+generate_ll_file(FILE virtual_receiver_context_o2.cpp O2 DEBUG)
