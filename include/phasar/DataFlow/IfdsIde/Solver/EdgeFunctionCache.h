@@ -11,6 +11,7 @@
 #include "llvm/Support/raw_ostream.h"
 
 #include <cstdint>
+#include <type_traits>
 
 namespace psr {
 
@@ -96,15 +97,23 @@ public:
                          ByConstRef<d_t> CallNode, ByConstRef<n_t> RetSite,
                          ByConstRef<d_t> RetSiteNode, uint64_t CSRSId,
                          uint64_t CSNodeRSNodeId) {
-    auto &EqMap = SummaryEFCache[CSRSId];
-    if (!EqMap) {
-      EqMap = &NormalMapOwner.emplace_back();
-    }
-    return EqMap->getOrInsertLazy(CSNodeRSNodeId, [&] {
-      ++SummaryEFCacheCumulSize;
+    using SumEFTy = std::remove_cvref_t<decltype(Problem.getSummaryEdgeFunction(
+        CallSite, CallNode, RetSite, RetSiteNode))>;
+
+    if constexpr (EdgeFunctionBase::IsSOOCandidate<SumEFTy>) {
       return Problem.getSummaryEdgeFunction(CallSite, CallNode, RetSite,
                                             RetSiteNode);
-    });
+    } else {
+      auto &EqMap = SummaryEFCache[CSRSId];
+      if (!EqMap) {
+        EqMap = &NormalMapOwner.emplace_back();
+      }
+      return EqMap->getOrInsertLazy(CSNodeRSNodeId, [&] {
+        ++SummaryEFCacheCumulSize;
+        return Problem.getSummaryEdgeFunction(CallSite, CallNode, RetSite,
+                                              RetSiteNode);
+      });
+    }
   }
 
   void clear() {
