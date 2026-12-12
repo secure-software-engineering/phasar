@@ -578,7 +578,7 @@ auto IDEFeatureTaintAnalysis::getCallToRetEdgeFunction(
   }
 
   // Capture interactions of the call instruction and its arguments.
-  const auto *CS = llvm::dyn_cast<llvm::CallBase>(CallSite);
+  const auto *CS = llvm::cast<llvm::CallBase>(CallSite);
   for (const auto &Arg : CS->args()) {
     //
     // o_i --> o_i

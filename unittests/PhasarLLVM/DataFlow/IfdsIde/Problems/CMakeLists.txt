@@ -2,6 +2,7 @@ set(IfdsIdeProblemSources
 	IFDSConstAnalysisTest.cpp
 	IFDSTaintAnalysisTest.cpp
 	IDEInstInteractionAnalysisTest.cpp
+	IDEIIAFlowFactTest.cpp
 	IDELinearConstantAnalysisTest.cpp
 	IDELinearConstantAnalysis_DotTest.cpp
 	IFDSUninitializedVariablesTest.cpp

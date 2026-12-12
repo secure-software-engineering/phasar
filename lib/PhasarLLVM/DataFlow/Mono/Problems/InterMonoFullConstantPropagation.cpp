@@ -36,9 +36,9 @@ namespace psr {
 InterMonoFullConstantPropagation::InterMonoFullConstantPropagation(
     const LLVMProjectIRDB *IRDB, const LLVMBasedICFG *ICF, LLVMAliasInfoRef PT,
     std::vector<std::string> EntryPoints)
-    : IntraMonoFullConstantPropagation(IRDB, ICF, PT, std::move(EntryPoints)),
+    : IntraMonoFullConstantPropagation(IRDB, ICF, PT, EntryPoints),
       InterMonoProblem<IntraMonoFullConstantPropagationAnalysisDomain>(
-          IRDB, ICF, PT, EntryPoints) {}
+          IRDB, ICF, PT, std::move(EntryPoints)) {}
 
 InterMonoFullConstantPropagation::mono_container_t
 InterMonoFullConstantPropagation::merge(

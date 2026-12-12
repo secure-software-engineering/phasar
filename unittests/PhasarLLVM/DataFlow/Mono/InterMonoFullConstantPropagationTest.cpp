@@ -86,6 +86,22 @@ protected:
 
 }; // Test Fixture
 
+// Both problem bases must receive the entry points.
+TEST_F(InterMonoFullConstantPropagationTest, EntryPointsReachBothBases) {
+  HA.emplace(PathToLlFiles + "basic_01_cpp.ll", EntryPoints);
+  auto FCP =
+      createAnalysisProblem<InterMonoFullConstantPropagation>(*HA, EntryPoints);
+
+  using Domain = IntraMonoFullConstantPropagationAnalysisDomain;
+  const auto &Intra = static_cast<const IntraMonoProblem<Domain> &>(
+      static_cast<const IntraMonoFullConstantPropagation &>(FCP));
+  const auto &Inter = static_cast<const IntraMonoProblem<Domain> &>(
+      static_cast<const InterMonoProblem<Domain> &>(FCP));
+
+  EXPECT_EQ(EntryPoints, Intra.getEntryPoints());
+  EXPECT_EQ(EntryPoints, Inter.getEntryPoints());
+}
+
 // // Test for Case I of Store
 // TEST_F(InterMonoFullConstantPropagationTest, BasicTest_01) {
 //   std::set<IMFCPCompactResult_t> GroundTruth;
