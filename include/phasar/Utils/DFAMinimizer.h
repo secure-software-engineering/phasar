@@ -87,6 +87,10 @@ template <is_graph GraphTy>
   using edge_t = typename traits_t::edge_t;
 
   auto DagSize = traits_t::size(G);
+  llvm::SmallBitVector IsRoot(DagSize);
+  for (const auto Root : traits_t::roots(G)) {
+    IsRoot.set(Root);
+  }
   llvm::SmallVector<std::pair<vertex_t, vertex_t>> WorkList;
   WorkList.reserve(DagSize);
 
@@ -95,7 +99,9 @@ template <is_graph GraphTy>
   for (auto VtxBegin = Vertices.begin(), VtxEnd = Vertices.end();
        VtxBegin != VtxEnd; ++VtxBegin) {
     for (auto Inner = std::next(VtxBegin); Inner != VtxEnd; ++Inner) {
-      if (traits_t::node(G, *VtxBegin) == traits_t::node(G, *Inner) &&
+      // A source root and an interior occurrence are distinct path starts.
+      if (IsRoot.test(*VtxBegin) == IsRoot.test(*Inner) &&
+          traits_t::node(G, *VtxBegin) == traits_t::node(G, *Inner) &&
           traits_t::outDegree(G, *VtxBegin) == traits_t::outDegree(G, *Inner)) {
         WorkList.emplace_back(*VtxBegin, *Inner);
       }

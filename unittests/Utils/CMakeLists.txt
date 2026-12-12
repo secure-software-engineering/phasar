@@ -1,6 +1,7 @@
 set(UtilsSources
   CompilationTests.cpp
   BitVectorSetTest.cpp
+  DFAMinimizerTest.cpp
   EquivalenceClassMapTest.cpp
   IOTest.cpp
   LLVMIRToSrcTest.cpp
