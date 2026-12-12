@@ -1,4 +1,4 @@
-#include "phasar/DataFlow.h"               // For the IFDSSolver
+#include "phasar/DataFlow.h"               // For the IterativeIDESolver
 #include "phasar/PhasarLLVM/DB.h"          // For the LLVMProjectIRDB
 #include "phasar/PhasarLLVM/DataFlow.h"    // For the IFDSTaintAnalysis
 #include "phasar/PhasarLLVM/Pointer.h"     // For the LLVMAliasSet
@@ -41,7 +41,7 @@ int main(int Argc, char *Argv[]) {
   // To solve the taint problem, we now create an instance of the IFDSSolver.
   // The function psr::solveIFDSProblem() uses this solver internally as well.
   // Having the solver explicitly, allows more control over the solving process:
-  psr::IFDSSolver Solver(&TaintProblem, &ICFG);
+  psr::IterativeIDESolver Solver(&TaintProblem, &ICFG);
 
   // The simple solution. You don't really need an explicit solver for this:
   // auto Results = Solver.solve();

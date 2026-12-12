@@ -11,6 +11,7 @@
 #define PHASAR_CONTROLLER_ANALYSISCONTROLLERINTERNAL_H
 
 #include "phasar/ControlFlow/ICFG.h"
+#include "phasar/DataFlow/IfdsIde/IFDSProblem.h"
 #include "phasar/PhasarLLVM/SimpleAnalysisConstructor.h"
 #include "phasar/PhasarLLVM/TaintConfig/LLVMTaintConfig.h"
 #include "phasar/Utils/IO.h"
@@ -23,6 +24,8 @@
 
 namespace psr {
 template <typename T, typename U, ICFG I> class IDESolver;
+template <IFDSProblem ProblemTy, typename StaticSolverConfigTy, ICFG ICFGTy>
+class IterativeIDESolver;
 } // namespace psr
 
 namespace psr::controller {
@@ -68,6 +71,10 @@ static void statsEmitter(llvm::raw_ostream &OS, const T & /*Solver*/) {
 template <typename T, typename U, typename I>
 static void statsEmitter(llvm::raw_ostream &OS,
                          const IDESolver<T, U, I> &Solver);
+template <typename T, typename U, typename I>
+  requires U::EnableStatistics
+static void statsEmitter(llvm::raw_ostream &OS,
+                         const IterativeIDESolver<T, U, I> &Solver);
 
 template <typename T>
 static void emitRequestedDataFlowResults(AnalysisController &Data, T &Solver) {

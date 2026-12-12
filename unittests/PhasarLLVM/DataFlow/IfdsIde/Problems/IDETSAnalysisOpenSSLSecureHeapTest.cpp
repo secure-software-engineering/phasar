@@ -7,7 +7,7 @@
  *     Philipp Schubert, Fabian Schiebel and others
  *****************************************************************************/
 
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDESecureHeapPropagation.h"
@@ -42,9 +42,9 @@ protected:
   std::optional<IDETypeStateAnalysis<OpenSSLSecureHeapDescription>> TSProblem;
   std::optional<IDESecureHeapPropagation> SecureHeapPropagationProblem;
   std::unique_ptr<
-      IDESolver<IDETypeStateAnalysisDomain<OpenSSLSecureHeapDescription>>>
+      IterativeIDESolver<IDETypeStateAnalysis<OpenSSLSecureHeapDescription>>>
       Llvmtssolver;
-  std::unique_ptr<IDESolver<IDESecureHeapPropagationAnalysisDomain>>
+  std::unique_ptr<IterativeIDESolver<IDESecureHeapPropagation>>
       SecureHeapPropagationResults;
   enum OpenSSLSecureHeapState {
     TOP = 42,
@@ -62,15 +62,15 @@ protected:
     SecureHeapPropagationProblem =
         createAnalysisProblem<IDESecureHeapPropagation>(*HA, EntryPoints);
     SecureHeapPropagationResults =
-        std::make_unique<IDESolver<IDESecureHeapPropagationAnalysisDomain>>(
-            *SecureHeapPropagationProblem, &HA->getICFG());
+        std::make_unique<IterativeIDESolver<IDESecureHeapPropagation>>(
+            &*SecureHeapPropagationProblem, &HA->getICFG());
 
-    Desc.emplace(*SecureHeapPropagationResults);
+    Desc.emplace(SecureHeapPropagationResults->getSolverResults());
     TSProblem = createAnalysisProblem<
         IDETypeStateAnalysis<OpenSSLSecureHeapDescription>>(*HA, &*Desc,
                                                             EntryPoints);
     Llvmtssolver = std::make_unique<
-        IDESolver<IDETypeStateAnalysisDomain<OpenSSLSecureHeapDescription>>>(
+        IterativeIDESolver<IDETypeStateAnalysis<OpenSSLSecureHeapDescription>>>(
         &*TSProblem, &HA->getICFG());
 
     SecureHeapPropagationResults->solve();
@@ -90,7 +90,8 @@ protected:
       auto *Inst = HA->getProjectIRDB().getInstruction(InstToGroundTruth.first);
       auto GT = InstToGroundTruth.second;
       std::map<std::string, int> Results;
-      for (auto Result : Llvmtssolver->resultsAt(Inst, true)) {
+      for (auto Result :
+           Llvmtssolver->getSolverResults().resultsAt(Inst, true)) {
         if (GT.find(getMetaDataID(Result.first)) != GT.end()) {
           Results.insert(std::pair<std::string, int>(
               getMetaDataID(Result.first), int(Result.second)));

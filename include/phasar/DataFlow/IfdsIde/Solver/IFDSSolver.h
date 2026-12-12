@@ -19,6 +19,7 @@
 
 #include "phasar/DataFlow/IfdsIde/IFDSProblem.h"
 #include "phasar/DataFlow/IfdsIde/IFDSTabulationProblem.h"
+#include "phasar/DataFlow/IfdsIde/SolveIfdsIdeProblem.h" // for backward compat
 #include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
 #include "phasar/Domain/BinaryDomain.h"
 
@@ -149,16 +150,6 @@ using IFDSSolver_P
                  "solveIFDSProblem() instead")]] =
         IFDSSolver<typename Problem::ProblemAnalysisDomain,
                    typename Problem::container_type>;
-
-template <IFDSProblem ProblemTy>
-auto solveIFDSProblem(ProblemTy &Problem, const ICFG auto &ICF)
-    -> OwningSolverResults<typename ProblemTy::ProblemAnalysisDomain::n_t,
-                           typename ProblemTy::ProblemAnalysisDomain::d_t,
-                           BinaryDomain> {
-  IFDSSolver Solver(&Problem, &ICF);
-  Solver.solve();
-  return Solver.consumeSolverResults();
-}
 
 } // namespace psr
 
