@@ -36,7 +36,6 @@ private:
 
 public:
   EdgeValue(const llvm::Value *Val);
-  EdgeValue(const EdgeValue &EV);
   EdgeValue(llvm::APInt &&VI);
   EdgeValue(const llvm::APInt &VI);
   EdgeValue(llvm::APFloat &&VF);
@@ -44,9 +43,9 @@ public:
   EdgeValue(int VI);
   EdgeValue(double Double);
   EdgeValue(float Float);
-  EdgeValue(std::string &&VS);
+  EdgeValue(std::string VS);
   EdgeValue(std::nullptr_t);
-  ~EdgeValue();
+
   const static EdgeValue TopValue;
   [[nodiscard]] bool tryGetInt(int64_t &Res) const;
   [[nodiscard]] bool tryGetFP(double &Res) const;
@@ -60,7 +59,6 @@ public:
   [[nodiscard]] EdgeValue performBinOp(llvm::BinaryOperator::BinaryOps Op,
                                        const EdgeValue &Other) const;
   [[nodiscard]] EdgeValue typecast(Type Dest, unsigned Bits) const;
-  EdgeValue &operator=(const EdgeValue &EV);
 
   operator bool();
   friend bool operator==(const EdgeValue &Lhs, const EdgeValue &Rhs);
