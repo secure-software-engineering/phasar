@@ -66,6 +66,7 @@ public:
   struct NodeAdj {
     size_t PredecessorIdx = Node::NoPredId;
     llvm::SmallVector<size_t, 0> Neighbors{};
+    bool IsSeedRoot = false;
   };
 
   class BuildNodeRef;
@@ -98,7 +99,7 @@ public:
       return !Owner->NodeAdjOwner[NodeId].Neighbors.empty();
     }
 
-    [[nodiscard]] bool getNumNeighbors() const noexcept {
+    [[nodiscard]] size_t getNumNeighbors() const noexcept {
       assert(*this);
       return Owner->NodeAdjOwner[NodeId].Neighbors.size();
     }
@@ -301,9 +302,15 @@ private:
       auto &NodAdj = NodeAdjOwner.emplace_back();
       NodData.Value = SuccNode;
 
-      if (!PredId) {
+      NodAdj.IsSeedRoot = !PredId;
+
+      if (!PredId && CurrNode == SuccNode) {
         // For the seeds: Just that the FlowFactVertexMap is filled at that
         // position...
+        // Only an identity seed can stand for the incoming state. A generated
+        // fact must not overwrite that lookup; otherwise, a later edge from
+        // the incoming fact would start at whichever generated fact happened
+        // to be enumerated last.
         FlowFactVertexMap[std::make_pair(Curr, CurrNode)] = Ret;
       }
 
@@ -335,13 +342,36 @@ private:
       }
 
       // This edge has already been here?!
-      if (*PredId == SuccVtxNode) {
+      // The predecessor can also already be recorded as an alternative, e.g.,
+      // a seed that was recorded after the same fact had been generated.
+      if (*PredId == SuccVtxNode ||
+          llvm::is_contained(NodeAdjOwner[SuccVtxNode].Neighbors, *PredId)) {
         return;
       }
     }
 
     if (Inserted) {
       SuccVtxNode = makeNode();
+      return;
+    }
+
+    // A seed root has no predecessor by definition. Never re-parent it (that
+    // would make the root part of a cycle, e.g., when a loop jumps back to the
+    // seed); record the new edge as an alternative instead.
+    if (NodeAdjOwner[SuccVtxNode].IsSeedRoot) {
+      if (!PredId) {
+        return;
+      }
+
+      if (llvm::any_of(NodeRef(SuccVtxNode, this).neighbors(),
+                       [Pred = *PredId](NodeRef Nd) {
+                         return Nd.predecessor().id() == Pred;
+                       })) {
+        return;
+      }
+
+      auto NewNode = makeNode();
+      NodeAdjOwner[SuccVtxNode].Neighbors.push_back(NewNode);
       return;
     }
 
