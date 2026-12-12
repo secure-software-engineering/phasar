@@ -7550,6 +7550,32 @@ void checkPrePopulatedVCMatches(
   }
 }
 
+TEST(CtxSensUnionFindAATest, ItaniumDynamicCastReturnAliasesSource) {
+  GTMap GT = {{LineColFunOp{.Line = 6,
+                            .Col = 0,
+                            .InFunction = "main",
+                            .OpCode = llvm::Instruction::Alloca},
+               {LineColFunOp{.Line = 6,
+                             .Col = 0,
+                             .InFunction = "main",
+                             .OpCode = llvm::Instruction::Alloca},
+                LineColFunOp{.Line = 7,
+                             .Col = 10,
+                             .InFunction = "main",
+                             .OpCode = llvm::Instruction::Call}}}};
+
+  doAnalysisAndCompareResults("itanium_dynamic_cast_cpp_dbg.ll", GT,
+                              ContextAABuilder);
+}
+
+TEST(CtxSensUnionFindAATest, LLVMUsedRetentionListDoesNotAliasFunctions) {
+  GTMap GT = {{FuncByName{"retained_one"}, {FuncByName{"retained_one"}}},
+              {FuncByName{"retained_two"}, {FuncByName{"retained_two"}}}};
+
+  doAnalysisAndCompareResults("llvm_used_retention_01_c_dbg.ll", GT,
+                              ContextAABuilder);
+}
+
 TEST(CtxSensUnionFindAATest, PrePopulatedVC) {
   checkPrePopulatedVCMatches("loop_carried_load_c_dbg.ll", ContextAABuilder);
 }

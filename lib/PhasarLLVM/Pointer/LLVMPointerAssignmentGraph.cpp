@@ -176,6 +176,14 @@ struct PSR_INTERNAL_LINKAGE LLVMPAGBuilder::PAGBuildData {
     GlobalInitCache GCache;
 
     for (const auto &Glob : IRDB.getModule()->globals()) {
+      // These arrays only retain symbols for the linker; they are no runtime
+      // memory. Treating them as stores into one aggregate would alias all
+      // retained functions with each other.
+      if (Glob.getName() == "llvm.used" ||
+          Glob.getName() == "llvm.compiler.used") {
+        continue;
+      }
+
       if (definitelyContainsNoPointer(Glob.getValueType())) {
         continue;
       }

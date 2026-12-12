@@ -68,6 +68,8 @@ set(lca_files
   memssa_branch_01.c
   memssa_constexpr_def.c
   loop_carried_load.c
+  llvm_used_retention_01.c
+  itanium_dynamic_cast.cpp
 )
 
 set(lca_files_mem2reg

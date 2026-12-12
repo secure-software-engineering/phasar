@@ -8,6 +8,9 @@ using namespace psr::library_summary;
 static library_summary::FunctionDataFlowFacts createLibCSummary() {
   FunctionDataFlowFacts Sum;
 
+  // Itanium C++ ABI: returns null or a subobject of the source object
+  Sum.addElement("__dynamic_cast", 0, ReturnValue{});
+
   Sum.addElement("atoi", 0, ReturnValue{});
 
   // abs
