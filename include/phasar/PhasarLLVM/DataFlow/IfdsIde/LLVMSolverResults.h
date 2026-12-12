@@ -10,9 +10,11 @@
 #ifndef PHASAR_PHASARLLVM_DATAFLOW_IFDSIDE_LLVMSOLVERRESULTS_H
 #define PHASAR_PHASARLLVM_DATAFLOW_IFDSIDE_LLVMSOLVERRESULTS_H
 
+#include "phasar/DataFlow/IfdsIde/Solver/GenericSolverResults.h"
 #include "phasar/DataFlow/IfdsIde/Solver/IdBasedSolverResults.h"
 #include "phasar/DataFlow/IfdsIde/SolverResults.h"
 #include "phasar/PhasarLLVM/Utils/LLVMShorthands.h"
+#include "phasar/Utils/ByRef.h"
 #include "phasar/Utils/JoinLattice.h"
 #include "phasar/Utils/Logger.h"
 
@@ -29,10 +31,11 @@ namespace psr::detail {
 /// does not work for backwards analyses.
 /// The right way would be to ask the ICFG, but we don't have a reference to it
 /// here yet (TODO!)
-[[nodiscard]] auto resultsAtInLLVMSSAImpl(const auto &Self, const auto &Stmt,
-                                          bool AllowOverapproximation) {
+[[nodiscard]] decltype(auto)
+resultsAtInLLVMSSAImpl(const auto &Self, const auto &Stmt,
+                       bool AllowOverapproximation) {
   if (Stmt->getType()->isVoidTy()) {
-    return Self.row(Stmt);
+    return Self.resultsAt(Stmt);
   }
   if (!Stmt->getNextNode()) {
     auto GetStartRow = [&Self](const llvm::BasicBlock *BB) -> decltype(auto) {
@@ -42,7 +45,7 @@ namespace psr::detail {
         First = First->getNextNonDebugInstruction();
       }
 #endif
-      return Self.row(First);
+      return Self.resultsAt(First);
     };
 
     // We have reached the end of a BasicBlock. If there is a successor BB
@@ -89,7 +92,7 @@ namespace psr::detail {
     return Ret;
   }
   assert(Stmt->getNextNode() && "Expected to find a valid successor node!");
-  return Self.row(Stmt->getNextNode());
+  return Self.resultsAt(Stmt->getNextNode());
 }
 
 [[nodiscard]] auto resultAtInLLVMSSAImpl(const auto &Self, const auto &Stmt,
@@ -206,5 +209,26 @@ auto IdBasedSolverResultsBase<Derived, N, D, L>::resultAtInLLVMSSA(
                                AllowOverapproximation);
 }
 } // namespace psr::detail
+
+namespace psr {
+template <typename N, typename D, typename L>
+auto GenericSolverResults<N, D, L>::resultsAtInLLVMSSA(
+    const llvm::Instruction *Stmt, bool AllowOverapproximation) const
+    -> std::unordered_map<d_t, l_t>
+  requires same_as_decay<std::remove_pointer_t<n_t>, llvm::Instruction>
+{
+  return detail::resultsAtInLLVMSSAImpl(*this, Stmt, AllowOverapproximation);
+}
+
+template <typename N, typename D, typename L>
+auto GenericSolverResults<N, D, L>::resultAtInLLVMSSA(
+    const llvm::Instruction *Stmt, ByConstRef<d_t> Node,
+    bool AllowOverapproximation) const -> l_t
+  requires same_as_decay<std::remove_pointer_t<n_t>, llvm::Instruction>
+{
+  return detail::resultAtInLLVMSSAImpl(*this, Stmt, Node,
+                                       AllowOverapproximation);
+}
+} // namespace psr
 
 #endif // PHASAR_PHASARLLVM_DATAFLOW_IFDSIDE_LLVMSOLVERRESULTS_H

@@ -96,7 +96,7 @@ public:
   }
 
   void dumpResults(llvm::raw_ostream &OS = llvm::outs()) const {
-    getSolverResults().dumpResults(OS);
+    getSolverResults().dumpResults(*ICF, OS);
   }
 
   /// Only valid after solving
