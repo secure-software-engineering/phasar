@@ -540,7 +540,9 @@ struct PSR_INTERNAL_LINKAGE LLVMPAGBuilder::PAGBuildData {
       return;
     }
 
-    if (CSVal) {
+    // A non-returning callee has no value at the call's normal successor; its
+    // shared return slot would merge the results of unrelated calls.
+    if (CSVal && !Callee->doesNotReturn()) {
       auto RetObj = getVariable(PAGVariable::Return{Callee}, Strategy);
       addEdge(Strategy, RetObj, *CSVal, Return{}, Call);
     }

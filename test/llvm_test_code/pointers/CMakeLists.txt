@@ -70,6 +70,7 @@ set(lca_files
   loop_carried_load.c
   llvm_used_retention_01.c
   itanium_dynamic_cast.cpp
+  noreturn_callee_01.c
 )
 
 set(lca_files_mem2reg

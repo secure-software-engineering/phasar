@@ -7576,6 +7576,24 @@ TEST(CtxSensUnionFindAATest, LLVMUsedRetentionListDoesNotAliasFunctions) {
                               ContextAABuilder);
 }
 
+TEST(CtxSensUnionFindAATest, NoReturnCalleeDoesNotMergeCallResults) {
+  const LineColFunOp FirstCall = {.Line = 10,
+                                  .Col = 9,
+                                  .InFunction = "main",
+                                  .OpCode = llvm::Instruction::Call};
+  const LineColFunOp SecondCall = {.Line = 12,
+                                   .Col = 9,
+                                   .InFunction = "main",
+                                   .OpCode = llvm::Instruction::Call};
+
+  GTMap GT = {{FirstCall, {FirstCall}}, {SecondCall, {SecondCall}}};
+
+  doAnalysisAndCompareResults("noreturn_callee_01_c_dbg.ll", GT,
+                              ContextAABuilder);
+  doAnalysisAndCompareResults("noreturn_callee_01_c_dbg.ll", GT, IndAABuilder);
+  doAnalysisAndCompareResults("noreturn_callee_01_c_dbg.ll", GT, BotAABuilder);
+}
+
 TEST(CtxSensUnionFindAATest, PrePopulatedVC) {
   checkPrePopulatedVCMatches("loop_carried_load_c_dbg.ll", ContextAABuilder);
 }
