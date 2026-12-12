@@ -29,7 +29,15 @@ if (@PHASAR_USE_TBB@)
 endif()
 
 if (PHASAR_USE_Z3)
-  find_dependency(Z3 REQUIRED)
+  # LLVM's bundled FindZ3 module defines no imported target, so the Z3
+  # include directory would be lost. Use Z3's own config package instead.
+  find_dependency(Z3 REQUIRED CONFIG)
+
+  # The exported targets link against `z3`.
+  if (NOT TARGET z3 AND TARGET z3::libz3)
+    add_library(z3 INTERFACE IMPORTED)
+    target_link_libraries(z3 INTERFACE z3::libz3)
+  endif()
 endif()
 
 set(PHASAR_COMPONENTS
