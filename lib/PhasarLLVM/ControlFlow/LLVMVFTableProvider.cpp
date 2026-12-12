@@ -30,7 +30,27 @@ static std::string getTypeName(const llvm::DIType *DITy) {
         return llvm::demangle(Ident.str());
       }
     }
-    return llvmTypeToString(DITy, true);
+    // Types with internal linkage have no ODR identifier. An anonymous
+    // namespace has an empty debug name, but the demangled vtable spells it
+    // "(anonymous namespace)". Preserve that scope when qualifying the type.
+    std::string Name = DITy->getName().str();
+    if (Name.empty()) {
+      return llvmTypeToString(DITy, true);
+    }
+    for (const auto *Scope = DITy->getScope();
+         llvm::isa_and_nonnull<llvm::DINamespace, llvm::DISubprogram,
+                               llvm::DIType>(Scope);
+         Scope = Scope->getScope()) {
+      if (const auto *Namespace = llvm::dyn_cast<llvm::DINamespace>(Scope)) {
+        const auto Prefix = Namespace->getName().empty()
+                                ? llvm::StringRef("(anonymous namespace)")
+                                : Namespace->getName();
+        Name = (Prefix + "::" + Name).str();
+      } else {
+        Name = (Scope->getName() + "::" + Name).str();
+      }
+    }
+    return Name;
   }();
 
   if (llvm::StringRef(TypeName).starts_with(TSPrefixDemang)) {
