@@ -2,7 +2,8 @@
 
 ## development HEAD
 
-- *None*
+- PhASAR's default LLVM version is now 21 (previously 16). For details on how to upgrade see [Update to Newer LLVM Versions](https://github.com/secure-software-engineering/phasar/wiki/Update-to-Newer-LLVM-Versions).
+  - If you cannot upgrade, you can still use PhASAR with LLVM-16 by setting the cmake option `PHASAR_LLVM_VERSION` to 16. However, support for LLVM 16 and 17 will be retired soon.
 
 ## v2610
 
