@@ -18,6 +18,7 @@ set(NoMem2regSources
 	function_pointer_1.c
 	function_pointer_2.cpp
 	function_pointer_3.cpp
+	function_pointer_4.cpp
 	global_initializer_fptr_1.c
 	special_member_functions_1.cpp
 	static_callsite_10.cpp
