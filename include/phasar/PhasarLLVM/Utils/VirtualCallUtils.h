@@ -26,12 +26,26 @@ namespace psr {
 
 /// Assuming that `CallSite` is a virtual call through a vtable, retrieves the
 /// index in the vtable of the virtual function called.
+///
+/// In optimized code, slot 0 (no GEP) and byte-offset slots (`i8` GEP) are
+/// recognized only if the vtable pointer is a load that Clang tagged as a
+/// vtable-pointer access (TBAA), see isVTablePointerLoad().
 [[nodiscard]] std::optional<unsigned>
 getVFTIndex(const llvm::CallBase *CallSite);
 
 /// Similar to getVFTIndex(), but also returns a pointer to the vtable
 [[nodiscard]] std::optional<std::pair<const llvm::Value *, uint64_t>>
 getVFTIndexAndVT(const llvm::CallBase *CallSite);
+
+/// Whether \p V is a load of a vtable pointer, as marked by Clang's TBAA
+/// metadata. Clang emits TBAA only in optimized builds (and not with
+/// -fno-strict-aliasing).
+[[nodiscard]] bool isVTablePointerLoad(const llvm::Value *V);
+
+/// Whether `CallSite` calls through a slot of a vtable pointer that
+/// isVTablePointerLoad() recognizes. Unlike isVirtualCall(), this needs no
+/// debug info for the receiver, but only recognizes optimized Clang output.
+[[nodiscard]] bool isVTableDispatch(const llvm::CallBase *CallSite);
 
 /// A GEP with >= 3 operands and all-constant indices, i.e. a typed
 /// struct-field access. Returns \c {base_ptr, all_GEP_indices,
