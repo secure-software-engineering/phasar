@@ -6,9 +6,13 @@
 #include "phasar/PhasarLLVM/TypeHierarchy/DIBasedTypeHierarchy.h"
 #include "phasar/PhasarLLVM/Utils/LLVMShorthands.h"
 
+#include "llvm/Demangle/Demangle.h"
+
+#include "SrcCodeLocationEntry.h"
 #include "TestConfig.h"
 #include "gtest/gtest.h"
 
+#include <set>
 #include <string>
 
 using namespace std;
@@ -106,6 +110,36 @@ TEST(LLVMBasedICFG_CHATest, VirtualCallSite_7) {
     ASSERT_TRUE(llvm::is_contained(Callees, VfuncB));
     ASSERT_TRUE(llvm::is_contained(Callees, VfuncA));
   }
+}
+
+TEST(LLVMBasedICFG_CHATest, VirtualCallIntoClassWithLocalLambda) {
+  LLVMProjectIRDB IRDB(unittest::PathToLLTestFiles +
+                       "call_graphs/local_lambda_wrapper_cpp_dbg.ll");
+  DIBasedTypeHierarchy TH(IRDB);
+  LLVMAliasSet PT(&IRDB);
+  LLVMBasedICFG ICFG(&IRDB, CallGraphAnalysisType::CHA, {"main"}, &TH, &PT);
+
+  // callback->invoke()
+  const auto *Call = llvm::cast<llvm::Instruction>(testingLocInIR(
+      unittest::LineColFunOp{
+          .Line = 27,
+          .Col = 13,
+          .InFunction = "main",
+          .OpCode = llvm::Instruction::Call,
+      },
+      IRDB));
+  ASSERT_TRUE(ICFG.isVirtualFunctionCall(Call));
+
+  // The only subclass is instantiated with a local lambda, so its vtable
+  // cannot be found by its DWARF name.
+  std::set<std::string> CalleeNames;
+  for (const auto *Callee : ICFG.getCalleesOfCallAt(Call)) {
+    CalleeNames.insert(llvm::demangle(Callee->getName().str()));
+  }
+  EXPECT_EQ(CalleeNames,
+            (std::set<std::string>{
+                "CallbackWrapper<make_local_callback::$_0>::invoke()",
+            }));
 }
 
 int main(int Argc, char **Argv) {

@@ -6,8 +6,10 @@
 
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Demangle/Demangle.h"
+#include "llvm/IR/DebugInfo.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/DerivedTypes.h"
+#include "llvm/IR/Function.h"
 #include "llvm/IR/Module.h"
 #include "llvm/IR/Value.h"
 #include "llvm/Support/Casting.h"
@@ -193,6 +195,40 @@ TEST(VTableTest, VTableConstruction_6) {
 
   ASSERT_TRUE(TH.hasVFTable(getType(IRDB, "Base")));
   EXPECT_EQ(TH.getVFTableOrNull(getType(IRDB, "Base"))->size(), 3U);
+}
+
+TEST(VTableTest, FindsVTableOfClassInstantiatedWithLocalLambda) {
+  LLVMProjectIRDB IRDB(unittest::PathToLLTestFiles +
+                       "call_graphs/local_lambda_wrapper_cpp_dbg.ll");
+  LLVMVFTableProvider VTP(IRDB);
+
+  llvm::DebugInfoFinder Finder;
+  Finder.processModule(*IRDB.getModule());
+  const llvm::DICompositeType *Wrapper = nullptr;
+  for (const auto *Type : Finder.types()) {
+    const auto *Class = llvm::dyn_cast<llvm::DICompositeType>(Type);
+    if (Class && Class->getName().starts_with("CallbackWrapper<")) {
+      ASSERT_EQ(Wrapper, nullptr);
+      Wrapper = Class;
+    }
+  }
+  ASSERT_NE(Wrapper, nullptr);
+  // A local class has no ODR identifier, so only its name links it to its
+  // vtable, and DWARF spells that name differently than the vtable symbol.
+  ASSERT_TRUE(Wrapper->getIdentifier().empty());
+
+  EXPECT_NE(VTP.getVFTableGlobal(Wrapper), nullptr);
+  ASSERT_TRUE(VTP.hasVFTable(Wrapper));
+  const auto *Table = VTP.getVFTableOrNull(Wrapper);
+  ASSERT_NE(Table, nullptr);
+  // Slots: complete destructor, deleting destructor, invoke.
+  ASSERT_EQ(Table->size(), 3U);
+  const auto *Invoke = Table->getFunction(2);
+  ASSERT_NE(Invoke, nullptr);
+  const auto *SP = Invoke->getSubprogram();
+  ASSERT_NE(SP, nullptr);
+  EXPECT_EQ(SP->getName(), "invoke");
+  EXPECT_EQ(SP->getScope(), Wrapper);
 }
 } // namespace
 
