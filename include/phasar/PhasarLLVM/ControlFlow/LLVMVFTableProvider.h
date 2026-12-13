@@ -13,6 +13,7 @@
 #include "phasar/PhasarLLVM/TypeHierarchy/LLVMVFTable.h"
 #include "phasar/Utils/HashUtils.h"
 
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/StringMap.h"
 #include "llvm/IR/DebugInfoMetadata.h"
@@ -63,6 +64,8 @@ public:
 
 private:
   llvm::StringMap<const llvm::GlobalVariable *> ClearNameTVMap;
+  llvm::DenseMap<const llvm::DIType *, const llvm::GlobalVariable *>
+      LocalTypeVTables;
   std::unordered_map<std::pair<const llvm::DIType *, uint32_t>, LLVMVFTable,
                      PairHash>
       TypeVFTMap;

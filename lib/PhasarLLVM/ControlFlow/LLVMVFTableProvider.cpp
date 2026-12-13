@@ -13,8 +13,11 @@
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DebugInfo.h"
 #include "llvm/IR/DebugInfoMetadata.h"
+#include "llvm/IR/Function.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/Casting.h"
+
+#include <cstdlib>
 
 using namespace psr;
 
@@ -96,15 +99,45 @@ LLVMVFTableProvider::LLVMVFTableProvider(const llvm::Module &Mod) {
     }
   }
 
+  // Local classes, e.g., templates instantiated with a local lambda, have no
+  // ODR identifier and DWARF spells their name differently than their vtable
+  // symbol ("(lambda at f.cpp:1:2)" vs "f()::$_0"). The demangled declaration
+  // context of a member function definition is the ABI name of its class.
+  for (const auto &Fun : Mod) {
+    const auto *SP = Fun.getSubprogram();
+    const auto *Owner =
+        SP ? llvm::dyn_cast_or_null<llvm::DICompositeType>(SP->getScope())
+           : nullptr;
+    if (!Owner || !Owner->getVTableHolder() ||
+        !Owner->getIdentifier().empty() || LocalTypeVTables.contains(Owner)) {
+      continue;
+    }
+
+    // The demangler keeps pointers into the mangled name.
+    const auto Mangled = Fun.getName().str();
+    llvm::ItaniumPartialDemangler Demangler;
+    if (Demangler.partialDemangle(Mangled.c_str()) || !Demangler.isFunction()) {
+      continue;
+    }
+    char *Context = Demangler.getFunctionDeclContextName(nullptr, nullptr);
+    if (!Context) {
+      continue;
+    }
+    if (const auto *VTable =
+            getOrDefault(ClearNameTVMap, llvm::StringRef(Context))) {
+      LocalTypeVTables.try_emplace(Owner, VTable);
+    }
+    // The demangler returns a malloc'ed buffer.
+    std::free(Context); // NOLINT(cppcoreguidelines-no-malloc)
+  }
+
   llvm::DebugInfoFinder DIF;
   DIF.processModule(Mod);
   for (const auto *Ty : DIF.types()) {
     if (const auto *CompTy = llvm::dyn_cast<llvm::DICompositeType>(Ty)) {
       if (CompTy->getTag() == llvm::dwarf::DW_TAG_class_type ||
           CompTy->getTag() == llvm::dwarf::DW_TAG_structure_type) {
-        insertVirtualFunctions(
-            TypeVFTMap, CompTy,
-            getOrDefault(ClearNameTVMap, getTypeName(CompTy)));
+        insertVirtualFunctions(TypeVFTMap, CompTy, getVFTableGlobal(CompTy));
 
         if (CompTy->getVTableHolder()) {
           auto &BaseTys = BasesOfVirt[CompTy];
@@ -131,6 +164,9 @@ LLVMVFTableProvider::getVFTableOrNull(const llvm::DIType *Type,
 
 const llvm::GlobalVariable *
 LLVMVFTableProvider::getVFTableGlobal(const llvm::DIType *Type) const {
+  if (const auto *VTable = getOrDefault(LocalTypeVTables, Type)) {
+    return VTable;
+  }
   auto Name = getTypeName(Type);
   return getVFTableGlobal(Name);
 }

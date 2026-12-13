@@ -49,6 +49,7 @@ set(NoMem2regSources
 	global_ctor_dtor_2.cpp
 	global_ctor_dtor_3.cpp
 	global_ctor_dtor_4.cpp
+	local_lambda_wrapper.cpp
 )
 
 foreach(TEST_SRC ${NoMem2regSources})
