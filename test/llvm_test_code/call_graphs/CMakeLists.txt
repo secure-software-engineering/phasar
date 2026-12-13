@@ -58,3 +58,13 @@ endforeach(TEST_SRC)
 foreach(TEST_SRC ${NoMem2regSources})
   generate_ll_file(FILE ${TEST_SRC} DEBUG)
 endforeach(TEST_SRC)
+
+set(OptimizedSources
+	optimized_ops_table_1.c
+	optimized_virtual_call_1.cpp
+)
+
+foreach(TEST_SRC ${OptimizedSources})
+  generate_ll_file(FILE ${TEST_SRC} O2)
+  generate_ll_file(FILE ${TEST_SRC} O2 DEBUG)
+endforeach(TEST_SRC)
