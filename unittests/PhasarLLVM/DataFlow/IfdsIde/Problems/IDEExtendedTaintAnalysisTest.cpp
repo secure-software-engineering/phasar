@@ -10,7 +10,7 @@
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEExtendedTaintAnalysis.h"
 
 #include "phasar/DataFlow/IfdsIde/Solver/GenericSolverResults.h"
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/HelperAnalyses.h"
 #include "phasar/PhasarLLVM/Pointer/LLVMAliasSet.h"
@@ -74,7 +74,7 @@ protected:
     auto TaintProblem =
         createAnalysisProblem<IDEExtendedTaintAnalysis<>>(HA, TC, EntryPoints);
 
-    IDESolver Solver(&TaintProblem, &HA.getICFG());
+    IterativeIDESolver Solver(&TaintProblem, &HA.getICFG());
     Solver.solve();
     // Solver.printAnnotatedIR();
     if (DumpResults) {

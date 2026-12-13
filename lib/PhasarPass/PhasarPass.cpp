@@ -10,8 +10,7 @@
 #include "phasar/PhasarPass/PhasarPass.h"
 
 #include "phasar/ControlFlow/CallGraphAnalysisType.h"
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
-#include "phasar/DataFlow/IfdsIde/Solver/IFDSSolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/DataFlow/Mono/Solver/InterMonoSolver.h"
 #include "phasar/DataFlow/Mono/Solver/IntraMonoSolver.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
@@ -30,6 +29,7 @@
 #include "phasar/PhasarLLVM/DataFlow/Mono/Problems/InterMonoTaintAnalysis.h"
 #include "phasar/PhasarLLVM/DataFlow/Mono/Problems/IntraMonoFullConstantPropagation.h"
 #include "phasar/PhasarLLVM/DataFlow/Mono/Problems/IntraMonoSolverTest.h"
+#include "phasar/PhasarLLVM/HelperAnalyses.h"
 #include "phasar/PhasarLLVM/Pointer/LLVMAliasSet.h"
 #include "phasar/PhasarLLVM/TaintConfig/LLVMTaintConfig.h"
 #include "phasar/PhasarLLVM/TypeHierarchy/DIBasedTypeHierarchy.h"
@@ -50,8 +50,12 @@ PhasarPass::PhasarPass() : llvm::ModulePass(ID) {}
 llvm::StringRef PhasarPass::getPassName() const { return "PhasarPass"; }
 
 bool PhasarPass::runOnModule(llvm::Module &M) {
+  // set up the call-graph algorithm to be used
+  const CallGraphAnalysisType CGTy = toCallGraphAnalysisType(CallGraphAnalysis);
+  HelperAnalyses HA(&M, EntryPoints, {.CGTy = CGTy});
+
   // set up the IRDB
-  LLVMProjectIRDB DB(&M);
+  const auto &DB = HA.getProjectIRDB();
 
   // check if the requested entry points exist
   for (const std::string &EP : EntryPoints) {
@@ -60,88 +64,86 @@ bool PhasarPass::runOnModule(llvm::Module &M) {
           ("psr error: entry point does not exist '" + EP + "'").c_str());
     }
   }
-  // set up the call-graph algorithm to be used
-  CallGraphAnalysisType CGTy = toCallGraphAnalysisType(CallGraphAnalysis);
-  DIBasedTypeHierarchy H(DB);
-  LLVMAliasSet PT(&DB);
-  // LLVMBasedCFG CFG;
-  LLVMBasedICFG I(&DB, CGTy, EntryPoints, &H, &PT);
+
+  const auto &PT = HA.getAliasInfo();
+  const auto &I = HA.getICFG();
+
   if (DataFlowAnalysis == "ifds-solvertest") {
     IFDSSolverTest IFDSTest(&DB, EntryPoints);
 
-    IFDSSolver LLVMIFDSTestSolver(&IFDSTest, &I);
+    IterativeIDESolver LLVMIFDSTestSolver(&IFDSTest, &I);
     LLVMIFDSTestSolver.solve();
     if (DumpResults) {
       LLVMIFDSTestSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ide-solvertest") {
     IDESolverTest IDETest(&DB, EntryPoints);
-    IDESolver LLVMIDETestSolver(&IDETest, &I);
+    IterativeIDESolver LLVMIDETestSolver(&IDETest, &I);
     LLVMIDETestSolver.solve();
     if (DumpResults) {
       LLVMIDETestSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "intra-mono-solvertest") {
-    IntraMonoSolverTest Intra(&DB, &I, &PT, EntryPoints);
+    IntraMonoSolverTest Intra(&DB, &I, PT, EntryPoints);
     IntraMonoSolver Solver(Intra);
     Solver.solve();
     if (DumpResults) {
       Solver.dumpResults();
     }
   } else if (DataFlowAnalysis == "inter-mono-solvertest") {
-    InterMonoSolverTest Inter(&DB, &I, &PT, EntryPoints);
+    InterMonoSolverTest Inter(&DB, &I, PT, EntryPoints);
     InterMonoSolver_P<InterMonoSolverTest, 3> Solver(Inter);
     Solver.solve();
     if (DumpResults) {
       Solver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ifds-const") {
-    IFDSConstAnalysis ConstProblem(&DB, &PT, EntryPoints);
-    IFDSSolver LLVMConstSolver(&ConstProblem, &I);
+    IFDSConstAnalysis ConstProblem(&DB, PT, EntryPoints);
+    IterativeIDESolver LLVMConstSolver(&ConstProblem, &I);
     LLVMConstSolver.solve();
     if (DumpResults) {
       LLVMConstSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ifds-taint") {
     LLVMTaintConfig Config(DB);
-    IFDSTaintAnalysis TaintAnalysisProblem(&DB, &PT, &Config, EntryPoints);
-    IFDSSolver LLVMTaintSolver(&TaintAnalysisProblem, &I);
+    IFDSTaintAnalysis TaintAnalysisProblem(&DB, PT, &Config, EntryPoints);
+    IterativeIDESolver LLVMTaintSolver(&TaintAnalysisProblem, &I);
     LLVMTaintSolver.solve();
     if (DumpResults) {
       LLVMTaintSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ifds-type") {
     IFDSTypeAnalysis TypeAnalysisProblem(&DB, EntryPoints);
-    IFDSSolver LLVMTypeSolver(&TypeAnalysisProblem, &I);
+    IterativeIDESolver LLVMTypeSolver(&TypeAnalysisProblem, &I);
     LLVMTypeSolver.solve();
     if (DumpResults) {
       LLVMTypeSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ifds-uninit") {
     IFDSUninitializedVariables UninitializedVarProblem(&DB, EntryPoints);
-    IFDSSolver LLVMUnivSolver(&UninitializedVarProblem, &I);
+    IterativeIDESolver LLVMUnivSolver(&UninitializedVarProblem, &I);
     LLVMUnivSolver.solve();
     if (DumpResults) {
       LLVMUnivSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ide-lca") {
     IDELinearConstantAnalysis LcaProblem(&DB, &I, EntryPoints);
-    IDESolver LLVMLcaSolver(&LcaProblem, &I);
+    IterativeIDESolver LLVMLcaSolver(&LcaProblem, &I);
     LLVMLcaSolver.solve();
     if (DumpResults) {
       LLVMLcaSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ide-typestate") {
     CSTDFILEIOTypeStateDescription FileIODesc;
-    IDETypeStateAnalysis TypeStateProblem(&DB, &PT, &FileIODesc, EntryPoints);
-    IDESolver LLVMTypeStateSolver(&TypeStateProblem, &I);
+    IDETypeStateAnalysis TypeStateProblem(&DB, PT, &FileIODesc, EntryPoints);
+    IterativeIDESolver LLVMTypeStateSolver(&TypeStateProblem, &I);
     LLVMTypeStateSolver.solve();
     if (DumpResults) {
       LLVMTypeStateSolver.dumpResults();
     }
   } else if (DataFlowAnalysis == "ide-instinteract") {
-    IDEInstInteractionAnalysis InstInteraction(&DB, &I, &PT, EntryPoints);
-    IDESolver LLVMInstInteractionSolver(&InstInteraction, &I);
+    IDEInstInteractionAnalysis InstInteraction(&DB, &I, PT, EntryPoints);
+    IterativeIDESolver LLVMInstInteractionSolver(&InstInteraction, &I);
     LLVMInstInteractionSolver.solve();
     if (DumpResults) {
       LLVMInstInteractionSolver.dumpResults();
@@ -158,7 +160,9 @@ bool PhasarPass::runOnModule(llvm::Module &M) {
 
 bool PhasarPass::doInitialization(llvm::Module & /*M*/) {
   llvm::outs() << "PhasarPass::doInitialization()\n";
-  InitLogger ? Logger::enable() : Logger::disable();
+  if (InitLogger) {
+    Logger::initializeStderrLogger();
+  }
   // check the user's parameters
   if (EntryPoints.empty()) {
     llvm::report_fatal_error("psr error: no entry points provided");

@@ -12,6 +12,7 @@
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEGeneralizedLCA/EdgeValueSet.h"
 
 #include "llvm/ADT/APFloat.h"
+#include "llvm/ADT/APInt.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/GlobalVariable.h"
@@ -117,8 +118,6 @@ EdgeValue &EdgeValue::operator=(const EdgeValue &Ev) {
   return *this;
 }
 
-EdgeValue::~EdgeValue() { ValVariant.~variant(); }
-
 EdgeValue::EdgeValue(llvm::APInt &&Vi) : VariantType(EdgeValue::Integer) {
   ValVariant = llvm::APInt(std::move(Vi));
 }
@@ -198,9 +197,12 @@ bool operator==(const EdgeValue &Lhs, const EdgeValue &Rhs) {
   switch (Lhs.VariantType) {
   case EdgeValue::Top:
     return true;
-  case EdgeValue::Integer:
-    return std::get<llvm::APInt>(Lhs.ValVariant) ==
-           std::get<llvm::APInt>(Rhs.ValVariant);
+  case EdgeValue::Integer: {
+    const auto &LVal = std::get<llvm::APInt>(Lhs.ValVariant);
+    const auto &RVal = std::get<llvm::APInt>(Rhs.ValVariant);
+
+    return llvm::APInt::isSameValue(LVal, RVal);
+  }
   case EdgeValue::FloatingPoint: {
     auto Cp = std::get<llvm::APFloat>(Lhs.ValVariant)
                   .compare(std::get<llvm::APFloat>(Rhs.ValVariant));

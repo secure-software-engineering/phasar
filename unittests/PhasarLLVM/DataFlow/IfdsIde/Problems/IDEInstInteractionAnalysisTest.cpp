@@ -9,7 +9,7 @@
 
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEInstInteractionAnalysis.h"
 
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/Domain/LatticeDomain.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
@@ -163,8 +163,8 @@ protected:
     };
     // register the above generator function
     IIAProblem.registerEdgeFactGenerator(Generator);
-    IDESolver IIASolver(&IIAProblem, &HA->getICFG());
-    IIASolver.solve();
+    IterativeIDESolver IIASolver(&IIAProblem, &HA->getICFG());
+    auto Results = IIASolver.solve();
     if (PrintDump) {
       IIASolver.dumpResults();
     }
@@ -175,8 +175,7 @@ protected:
       const auto *IRLoc = testingLocInIR(InstLoc, *IRDB);
       ASSERT_TRUE(IRLoc) << "Could not retrieve IR Loc: " << InstLoc.str();
       ASSERT_TRUE(llvm::isa<llvm::Instruction>(IRLoc));
-      auto ResultMap =
-          IIASolver.resultsAt(llvm::cast<llvm::Instruction>(IRLoc));
+      auto ResultMap = Results.resultsAt(llvm::cast<llvm::Instruction>(IRLoc));
       bool FactFound = false;
       for (auto &[Fact, ComputedVal] : ResultMap) {
         if (matchesVar(Fact.getBase(), VarName)) {

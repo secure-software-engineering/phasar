@@ -12,10 +12,14 @@
 
 #include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
 #include "phasar/DataFlow/IfdsIde/Solver/IFDSSolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/StaticIDESolverConfig.h"
 #include "phasar/PhasarLLVM/ControlFlow/SparseLLVMBasedCFG.h"
 #include "phasar/PhasarLLVM/ControlFlow/SparseLLVMBasedICFGView.h"
 
 #include "AnalysisControllerInternal.h"
+
+#include <type_traits>
 
 namespace psr::controller {
 
@@ -26,9 +30,22 @@ static void statsEmitter(llvm::raw_ostream &OS,
   Solver.printEdgeFunctionStatistics(OS);
 }
 
-template <typename SolverTy>
-static void executeIfdsIdeAnalysisImpl(SolverTy &Solver,
-                                       AnalysisController &Data) {
+template <typename T, typename U, typename I>
+  requires U::EnableStatistics
+static void statsEmitter(llvm::raw_ostream &OS,
+                         const IterativeIDESolver<T, U, I> &Solver) {
+  OS << "\nEdgeFunction Statistics:\n";
+  Solver.dumpStats(OS);
+}
+
+template <typename ProblemTy, ICFG I, bool EnableStats>
+static void
+executeIfdsIdeAnalysisImpl(AnalysisController &Data, ProblemTy &Problem,
+                           const I &ICF,
+                           std::bool_constant<EnableStats> /*unused*/) {
+  IterativeIDESolver<
+      ProblemTy, WithStats<DefaultIDESolverConfig<ProblemTy>, EnableStats>, I>
+      Solver(&Problem, &ICF);
   {
     std::optional<Timer> MeasureTime;
     if (Data.EmitterOptions &
@@ -43,56 +60,47 @@ static void executeIfdsIdeAnalysisImpl(SolverTy &Solver,
   emitRequestedDataFlowResults(Data, Solver);
 }
 
-template <typename SolverTy, typename ProblemTy, typename... ArgTys>
-static void executeSparseIfdsIdeAnalysis(AnalysisController &Data,
-                                         ArgTys &&...Args) {
-  SparseLLVMBasedICFGView SVFG(&Data.HA.getICFG(), Data.HA.getAliasInfo());
-  executeIfdsIdeAnalysisImpl<SolverTy, ProblemTy>(
-      Data, SVFG, std::forward<ArgTys>(Args)...);
-}
+template <typename ProblemTy, typename... ArgTys>
+static void executeIfdsIdeAnalysisWithICFG(AnalysisController &Data,
+                                           const ICFG auto &ICF,
+                                           ArgTys &&...Args) {
+  auto Problem =
+      createAnalysisProblem<ProblemTy>(Data.HA, std::forward<ArgTys>(Args)...);
 
-template <typename ProblemTy, typename... ArgTys>
-static void executeIFDSAnalysisWithICFG(AnalysisController &Data,
-                                        const ICFG auto &ICF,
-                                        ArgTys &&...Args) {
-  auto Problem =
-      createAnalysisProblem<ProblemTy>(Data.HA, std::forward<ArgTys>(Args)...);
-  IFDSSolver Solver(&Problem, &ICF);
-  executeIfdsIdeAnalysisImpl(Solver, Data);
-}
-template <typename ProblemTy, typename... ArgTys>
-static void executeIDEAnalysisWithICFG(AnalysisController &Data,
-                                       const ICFG auto &ICF, ArgTys &&...Args) {
-  auto Problem =
-      createAnalysisProblem<ProblemTy>(Data.HA, std::forward<ArgTys>(Args)...);
-  IDESolver Solver(&Problem, &ICF);
-  executeIfdsIdeAnalysisImpl(Solver, Data);
+  // TODO: Support solver options from IFDSIDESolverConfig here
+
+  if (Data.EmitterOptions &
+      AnalysisControllerEmitterOptions::EmitStatisticsAsText) {
+    executeIfdsIdeAnalysisImpl(Data, Problem, ICF, std::true_type{});
+  } else {
+    executeIfdsIdeAnalysisImpl(Data, Problem, ICF, std::false_type{});
+  }
 }
 
 template <typename ProblemTy, typename... ArgTys>
 static void executeIFDSAnalysis(AnalysisController &Data, ArgTys &&...Args) {
-  executeIFDSAnalysisWithICFG<ProblemTy>(Data, Data.HA.getICFG(),
-                                         PSR_FWD(Args)...);
+  executeIfdsIdeAnalysisWithICFG<ProblemTy>(Data, Data.HA.getICFG(),
+                                            PSR_FWD(Args)...);
 }
 
 template <typename ProblemTy, typename... ArgTys>
 static void executeSparseIFDSAnalysis(AnalysisController &Data,
                                       ArgTys &&...Args) {
   SparseLLVMBasedICFGView SVFG(&Data.HA.getICFG(), Data.HA.getAliasInfo());
-  executeIFDSAnalysisWithICFG<ProblemTy>(Data, SVFG, PSR_FWD(Args)...);
+  executeIfdsIdeAnalysisWithICFG<ProblemTy>(Data, SVFG, PSR_FWD(Args)...);
 }
 
 template <typename ProblemTy, typename... ArgTys>
 static void executeIDEAnalysis(AnalysisController &Data, ArgTys &&...Args) {
-  executeIDEAnalysisWithICFG<ProblemTy>(Data, Data.HA.getICFG(),
-                                        PSR_FWD(Args)...);
+  executeIfdsIdeAnalysisWithICFG<ProblemTy>(Data, Data.HA.getICFG(),
+                                            PSR_FWD(Args)...);
 }
 
 template <typename ProblemTy, typename... ArgTys>
 static void executeSparseIDEAnalysis(AnalysisController &Data,
                                      ArgTys &&...Args) {
   SparseLLVMBasedICFGView SVFG(&Data.HA.getICFG(), Data.HA.getAliasInfo());
-  executeIDEAnalysisWithICFG<ProblemTy>(Data, SVFG, PSR_FWD(Args)...);
+  executeIfdsIdeAnalysisWithICFG<ProblemTy>(Data, SVFG, PSR_FWD(Args)...);
 }
 
 } // namespace psr::controller

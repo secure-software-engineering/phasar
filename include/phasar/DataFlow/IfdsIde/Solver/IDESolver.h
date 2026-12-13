@@ -29,6 +29,7 @@
 #include "phasar/DataFlow/IfdsIde/IDETabulationProblem.h"
 #include "phasar/DataFlow/IfdsIde/InitialSeeds.h"
 #include "phasar/DataFlow/IfdsIde/LegacyIDEProblemWrapper.h"
+#include "phasar/DataFlow/IfdsIde/SolveIfdsIdeProblem.h" // for backward compat
 #include "phasar/DataFlow/IfdsIde/Solver/ESGEdgeKind.h"
 #include "phasar/DataFlow/IfdsIde/Solver/FlowEdgeFunctionCache.h"
 #include "phasar/DataFlow/IfdsIde/Solver/IDESolverAPIMixin.h"
@@ -1971,16 +1972,6 @@ using IDESolver_P
                  "solveIDEProblem() instead")]] =
         IDESolver<typename Problem::ProblemAnalysisDomain,
                   typename Problem::container_type>;
-
-template <IDEProblem ProblemTy>
-auto solveIDEProblem(ProblemTy &Problem, const ICFG auto &ICF)
-    -> OwningSolverResults<typename ProblemTy::ProblemAnalysisDomain::n_t,
-                           typename ProblemTy::ProblemAnalysisDomain::d_t,
-                           typename ProblemTy::ProblemAnalysisDomain::l_t> {
-  IDESolver Solver(&Problem, &ICF);
-  Solver.solve();
-  return Solver.consumeSolverResults();
-}
 
 } // namespace psr
 

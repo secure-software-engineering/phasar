@@ -1,6 +1,6 @@
 #include "phasar/PhasarLLVM/Utils/SourceMgrPrinter.h"
 
-#include "phasar/DataFlow/IfdsIde/Solver/IFDSSolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IFDSUninitializedVariables.h"
 #include "phasar/PhasarLLVM/Domain/LLVMAnalysisDomain.h"
@@ -72,7 +72,7 @@ protected:
 
     UnInitProblem.setAnalysisPrinter(&GTPrinter);
     GTPrinter.onInitialize();
-    IFDSSolver Solver(&UnInitProblem, &HA.getICFG());
+    IterativeIDESolver Solver(&UnInitProblem, &HA.getICFG());
     Solver.solve();
     GTPrinter.onFinalize();
   }

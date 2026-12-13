@@ -1,6 +1,6 @@
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEFeatureTaintAnalysis.h"
 
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/LLVMSolverResults.h" // for resultsAtInLLVMSSA
@@ -128,8 +128,7 @@ protected:
     auto IIAProblem = createAnalysisProblem<IDEFeatureTaintAnalysis>(
         *HA, EntryPoints, Generator);
 
-    IDESolver IIASolver(&IIAProblem, &HA->getICFG());
-    // IterativeIDESolver IIASolver(&IIAProblem, &HA->getICFG());
+    IterativeIDESolver IIASolver(&IIAProblem, &HA->getICFG());
     auto Results = IIASolver.solve();
 
     // do the comparison
@@ -137,8 +136,7 @@ protected:
       const auto *IRLoc = testingLocInIR(InstLoc, *IRDB);
       ASSERT_TRUE(IRLoc) << "Could not retrieve IR Loc: " << InstLoc.str();
       ASSERT_TRUE(llvm::isa<llvm::Instruction>(IRLoc));
-      auto ResultMap =
-          IIASolver.resultsAt(llvm::cast<llvm::Instruction>(IRLoc));
+      auto ResultMap = Results.resultsAt(llvm::cast<llvm::Instruction>(IRLoc));
       bool FactFound = false;
       for (auto &[Fact, ComputedVal] : ResultMap) {
         if (matchesVar(Fact, VarName)) {

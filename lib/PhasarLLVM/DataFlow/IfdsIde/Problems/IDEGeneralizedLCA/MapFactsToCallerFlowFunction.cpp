@@ -22,7 +22,7 @@ namespace psr::glca {
 MapFactsToCallerFlowFunction::MapFactsToCallerFlowFunction(
     const llvm::CallBase *CallSite, const llvm::Instruction *ExitStmt,
     const llvm::Function *Callee)
-    : CallSite(CallSite), ExitStmt(llvm::cast<llvm::ReturnInst>(ExitStmt)),
+    : CallSite(CallSite), ExitStmt(llvm::dyn_cast<llvm::ReturnInst>(ExitStmt)),
       Callee(Callee) {
   for (unsigned Idx = 0; Idx < CallSite->arg_size(); ++Idx) {
     Actuals.push_back(CallSite->getArgOperand(Idx));
@@ -56,9 +56,10 @@ MapFactsToCallerFlowFunction::computeTargets(const llvm::Value *Source) {
     }
   }
   // Collect return value facts
-  if (Source == ExitStmt->getReturnValue() ||
-      (LLVMZeroValue::isLLVMZeroValue(Source) && ExitStmt->getReturnValue() &&
-       isConstant(ExitStmt->getReturnValue()))) {
+  if (ExitStmt &&
+      (Source == ExitStmt->getReturnValue() ||
+       (LLVMZeroValue::isLLVMZeroValue(Source) && ExitStmt->getReturnValue() &&
+        isConstant(ExitStmt->getReturnValue())))) {
     Res.insert(CallSite);
   }
   return Res;

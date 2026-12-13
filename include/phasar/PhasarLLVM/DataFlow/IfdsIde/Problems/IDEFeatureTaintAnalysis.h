@@ -42,6 +42,19 @@ namespace psr {
 
 struct IDEFeatureTaintEdgeFact {
   llvm::SmallBitVector Taints;
+  // Distinguishes Top ("no information yet") from the empty set of taints
+  // (Bottom). The IterativeIDESolver relies on Top != Bottom to make progress
+  // in the value-propagation phase.
+  //
+  // Unfortunately, LLVM-23 has removed SmallBitVector::invalid() that we used
+  // previously for this purpose...
+  bool Top = false;
+
+  [[nodiscard]] static IDEFeatureTaintEdgeFact createTop() noexcept {
+    IDEFeatureTaintEdgeFact Ret;
+    Ret.Top = true;
+    return Ret;
+  }
 
   [[nodiscard]] static llvm::SmallBitVector fromBits(uintptr_t Bits) {
 #if __has_builtin(__builtin_constant_p)
@@ -66,6 +79,7 @@ struct IDEFeatureTaintEdgeFact {
   }
 
   void unionWith(uintptr_t Facts) {
+    Top = false;
     size_t RequiredSize = llvm::bit_width(Facts);
     if (RequiredSize > Taints.size()) {
       Taints.resize(RequiredSize);
@@ -74,9 +88,10 @@ struct IDEFeatureTaintEdgeFact {
                          sizeof(Facts) / sizeof(uint32_t));
   }
   void unionWith(const IDEFeatureTaintEdgeFact &Facts) {
-    // if (Facts.isTop()) {
-    //   return;
-    // }
+    if (Facts.Top) {
+      return;
+    }
+    Top = false;
     Taints |= Facts.Taints;
   }
 
@@ -96,13 +111,13 @@ struct IDEFeatureTaintEdgeFact {
   }
 
   [[nodiscard]] bool isBottom() const noexcept { return Taints.empty(); }
-  [[nodiscard]] bool isTop() const noexcept {
-    return // Taints.isInvalid();
-        false;
-  }
+  [[nodiscard]] bool isTop() const noexcept { return Top; }
 
   [[nodiscard]] friend llvm::hash_code
   hash_value(const IDEFeatureTaintEdgeFact &BV) noexcept {
+    if (BV.Top) {
+      return llvm::hash_value(true);
+    }
     if (BV.Taints.empty()) {
       return {};
     }
@@ -118,6 +133,9 @@ struct IDEFeatureTaintEdgeFact {
 
   friend bool operator==(const IDEFeatureTaintEdgeFact &Lhs,
                          const IDEFeatureTaintEdgeFact &Rhs) noexcept {
+    if (Lhs.Top || Rhs.Top) {
+      return Lhs.Top == Rhs.Top;
+    }
     bool LeftEmpty = Lhs.Taints.none();
     bool RightEmpty = Rhs.Taints.none();
     if (LeftEmpty || RightEmpty) {
@@ -176,8 +194,7 @@ struct IDEFeatureTaintEdgeFact {
 
 template <> struct JoinLatticeTraits<IDEFeatureTaintEdgeFact> {
   static IDEFeatureTaintEdgeFact top() {
-    IDEFeatureTaintEdgeFact Ret{0};
-    return Ret;
+    return IDEFeatureTaintEdgeFact::createTop();
   }
   static IDEFeatureTaintEdgeFact bottom() {
     // TODO

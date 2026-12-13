@@ -1,4 +1,4 @@
-#include "phasar/DataFlow/IfdsIde/Solver/IDESolver.h"
+#include "phasar/DataFlow/IfdsIde/Solver/IterativeIDESolver.h"
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDELinearConstantAnalysis.h"
@@ -40,7 +40,7 @@ protected:
         HA,
         std::vector{HasGlobalCtor ? LLVMBasedICFG::GlobalCRuntimeModelName.str()
                                   : "main"});
-    IDESolver LCASolver(LCAProblem, &ICFG);
+    IterativeIDESolver LCASolver(&LCAProblem, &ICFG);
     LCASolver.solve();
     if (PrintDump) {
       HA.getProjectIRDB().dump();

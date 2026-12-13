@@ -22,5 +22,16 @@ void controller::executeDFITaint(AnalysisController &Data) {
       Data.HA, &Config, Data.getEntryPoints(), false);
   DFISolver Solver(&Problem, &Data.HA.getICFG(), DFISolverConfigNoIndex{},
                    Data.SolverConfig);
-  executeIfdsIdeAnalysisImpl(Solver, Data);
+  {
+    std::optional<Timer> MeasureTime;
+    if (Data.EmitterOptions &
+        AnalysisControllerEmitterOptions::EmitStatisticsAsText) {
+      MeasureTime.emplace([](auto Elapsed) {
+        llvm::outs() << "Elapsed: " << hms{Elapsed} << '\n';
+      });
+    }
+
+    Solver.solve();
+  }
+  emitRequestedDataFlowResults(Data, Solver);
 }

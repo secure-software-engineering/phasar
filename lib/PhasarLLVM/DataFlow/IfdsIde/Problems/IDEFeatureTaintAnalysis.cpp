@@ -311,7 +311,7 @@ struct IDEFeatureTaintAnalysis::AddFactsEF {
   IDEFeatureTaintEdgeFact Facts;
 
   [[nodiscard]] l_t computeTarget(l_t Source) const {
-    Source.Taints |= Facts.Taints;
+    Source.unionWith(Facts);
     return Source;
   }
 

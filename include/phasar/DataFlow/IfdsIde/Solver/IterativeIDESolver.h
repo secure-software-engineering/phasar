@@ -159,6 +159,10 @@ public:
     getSolverResults().dumpResults(ICFG, OS);
   }
 
+  void emitTextReport(llvm::raw_ostream &OS = llvm::outs()) {
+    Problem.emitTextReport(getSolverResults(), OS);
+  }
+
   [[nodiscard]] const auto &getPathAwareData() const & noexcept {
     return PathData;
   }
@@ -773,21 +777,22 @@ private:
       auto SummaryFF =
           FECache.getSummaryFlowFunction(Problem, AtInstruction, Callee,
                                          combineIds(AtInstructionId, CalleeId));
-
-      if (SummaryFF == nullptr) {
-        /// No summary. Start inTRA propagation for the callee and defer
-        /// return-propagation
-        HasNoCalleeInformation =
-            deferCallFlow(AtInstruction, AtInstructionId, SourceFactId, CSFact,
-                          PropagatedFactId, SourceEF, Callee, CalleeId, FunId);
-      } else {
-        HasNoCalleeInformation = false;
-        /// Apply SummaryFF and ignore this CSCallee pair in the
-        /// inter-propagation
-        applySummaryFlow(SummaryFF.computeTargets(CSFact), AtInstruction,
-                         AtInstructionId, SourceFactId, CSFact,
-                         PropagatedFactId, SourceEF, FunId);
+      if constexpr (!std::is_null_pointer_v<decltype(SummaryFF)>) {
+        if (SummaryFF != nullptr) {
+          HasNoCalleeInformation = false;
+          /// Apply SummaryFF and ignore this CSCallee pair in the
+          /// inter-propagation
+          applySummaryFlow(SummaryFF.computeTargets(CSFact), AtInstruction,
+                           AtInstructionId, SourceFactId, CSFact,
+                           PropagatedFactId, SourceEF, FunId);
+          continue;
+        }
       }
+      /// No summary. Start inTRA propagation for the callee and defer
+      /// return-propagation
+      HasNoCalleeInformation =
+          deferCallFlow(AtInstruction, AtInstructionId, SourceFactId, CSFact,
+                        PropagatedFactId, SourceEF, Callee, CalleeId, FunId);
     }
     return HasNoCalleeInformation;
   }

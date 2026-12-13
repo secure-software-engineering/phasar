@@ -13,6 +13,8 @@
 #include "phasar/PhasarLLVM/DataFlow/IfdsIde/Problems/IDEGeneralizedLCA/EdgeValue.h"
 #include "phasar/Utils/JoinLattice.h"
 
+#include "llvm/ADT/Hashing.h"
+
 #include <initializer_list>
 #include <unordered_set>
 
@@ -55,5 +57,13 @@ template <> struct JoinLatticeTraits<glca::EdgeValueSet> {
   }
 };
 } // namespace psr
+
+namespace std {
+template <> struct hash<psr::glca::EdgeValueSet> {
+  auto operator()(const psr::glca::EdgeValueSet &EV) const {
+    return llvm::hash_combine_range(EV.begin(), EV.end());
+  }
+};
+} // namespace std
 
 #endif
