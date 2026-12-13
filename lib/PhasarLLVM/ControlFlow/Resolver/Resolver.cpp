@@ -30,9 +30,14 @@
 #include "phasar/Utils/Logger.h"
 
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/Config/llvm-config.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DebugInfo.h"
 #include "llvm/IR/DebugInfoMetadata.h"
+#if LLVM_VERSION_MAJOR > 18
+#include "llvm/IR/DebugProgramInstruction.h"
+#endif
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/InstrTypes.h"
 #include "llvm/IR/Instruction.h"
@@ -49,6 +54,65 @@
 
 using namespace psr;
 
+static const llvm::DIType *
+getReceiverTypeInContext(const llvm::Value *Receiver,
+                         const llvm::CallBase *CallSite) {
+  // Inlining can describe one SSA value as both a class pointer and void*.
+  // Match the variable to the call's inline context before consulting the
+  // context-free helper, whose first debug user can belong to another call.
+  llvm::SmallVector<const llvm::DILocalVariable *, 4> Variables;
+  for (const auto *Context = CallSite->getDebugLoc().get(); Context;
+       Context = Context->getInlinedAt()) {
+    Variables.clear();
+    const auto Consider = [&](const auto *Dbg) {
+      const auto &Location = Dbg->getDebugLoc();
+      if (!Location || !Dbg->getExpression()->getElements().empty() ||
+          Dbg->getNumVariableLocationOps() != 1 ||
+          Dbg->getVariableLocationOp(0) != Receiver ||
+          Location->getInlinedAt() != Context->getInlinedAt() ||
+          Location->getScope()->getSubprogram() !=
+              Context->getScope()->getSubprogram()) {
+        return;
+      }
+      Variables.push_back(Dbg->getVariable());
+    };
+#if LLVM_VERSION_MAJOR > 18
+    if (auto *Metadata = llvm::ValueAsMetadata::getIfExists(
+            const_cast<llvm::Value *>(Receiver))) { // NOLINT
+      for (const auto *Record : Metadata->getAllDbgVariableRecordUsers()) {
+        if (Record->isDbgValue()) {
+          Consider(Record);
+        }
+      }
+    }
+#else
+    llvm::SmallVector<llvm::DbgVariableIntrinsic *, 4> DebugUsers;
+    llvm::findDbgUsers(DebugUsers,
+                       const_cast<llvm::Value *>(Receiver)); // NOLINT
+    for (const auto *Dbg : DebugUsers) {
+      if (llvm::isa<llvm::DbgValueInst>(Dbg)) {
+        Consider(Dbg);
+      }
+    }
+#endif
+    const llvm::DIType *Result = nullptr;
+    for (const auto *Variable : Variables) {
+      const auto *Type = stripPointerTypes(Variable->getType());
+      if (!llvm::isa_and_nonnull<llvm::DICompositeType>(Type)) {
+        continue;
+      }
+      if (Result && Result != Type) {
+        return nullptr;
+      }
+      Result = Type;
+    }
+    if (Result) {
+      return Result;
+    }
+  }
+  return nullptr;
+}
+
 const llvm::DIType *psr::getReceiverType(const llvm::CallBase *CallSite) {
   if (!CallSite || CallSite->arg_empty() ||
       (CallSite->hasStructRetAttr() && CallSite->arg_size() < 2)) {
@@ -60,6 +124,10 @@ const llvm::DIType *psr::getReceiverType(const llvm::CallBase *CallSite) {
 
   if (!Receiver->getType()->isPointerTy()) {
     return nullptr;
+  }
+
+  if (const auto *Type = getReceiverTypeInContext(Receiver, CallSite)) {
+    return Type;
   }
 
   if (const auto *DITy = getVarTypeFromIR(Receiver)) {
