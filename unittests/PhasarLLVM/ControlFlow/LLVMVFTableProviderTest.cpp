@@ -6,6 +6,7 @@
 
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Demangle/Demangle.h"
+#include "llvm/IR/DebugInfo.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/Module.h"
@@ -49,6 +50,44 @@ static const llvm::DIType *getType(const LLVMProjectIRDB &IRDB,
 }
 
 // check if the vtables are constructed correctly in more complex scenarios
+
+TEST(VTableTest, QualifiesClassesInAnonymousNamespaces) {
+  LLVMProjectIRDB IRDB({unittest::PathToLLTestFiles +
+                        "type_hierarchies/type_hierarchy_22_cpp_dbg.ll"});
+  LLVMVFTableProvider VTP(IRDB);
+  llvm::DebugInfoFinder Finder;
+  Finder.processModule(*IRDB.getModule());
+
+  size_t MatchedTypes = 0;
+  for (const auto *Type : Finder.types()) {
+    const auto *Class = llvm::dyn_cast<llvm::DICompositeType>(Type);
+    if (!Class || Class->getName() != "Local") {
+      continue;
+    }
+    const auto *Anonymous =
+        llvm::dyn_cast<llvm::DINamespace>(Class->getScope());
+    ASSERT_NE(Anonymous, nullptr);
+    ASSERT_TRUE(Anonymous->getName().empty());
+    const auto *Namespace =
+        llvm::dyn_cast<llvm::DINamespace>(Anonymous->getScope());
+    ASSERT_NE(Namespace, nullptr);
+
+    const auto ExpectedName =
+        (Namespace->getName() + "::(anonymous namespace)::Local").str();
+
+    const auto *Table = VTP.getVFTableGlobal(Class);
+    ASSERT_NE(Table, nullptr) << ExpectedName;
+    EXPECT_EQ(demangle(Table->getName().str()), "vtable for " + ExpectedName);
+
+    ASSERT_TRUE(VTP.hasVFTable(Class));
+    const auto *Destructor = VTP.getVFTableOrNull(Class)->getFunction(0);
+    ASSERT_NE(Destructor, nullptr);
+    EXPECT_EQ(demangle(Destructor->getName().str()),
+              ExpectedName + "::~Local()");
+    ++MatchedTypes;
+  }
+  EXPECT_EQ(MatchedTypes, 2U);
+}
 
 TEST(VTableTest, VTableConstruction_01) {
   LLVMProjectIRDB IRDB({unittest::PathToLLTestFiles +
