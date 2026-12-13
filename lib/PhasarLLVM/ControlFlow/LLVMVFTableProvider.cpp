@@ -109,7 +109,7 @@ LLVMVFTableProvider::LLVMVFTableProvider(const llvm::Module &Mod) {
         SP ? llvm::dyn_cast_or_null<llvm::DICompositeType>(SP->getScope())
            : nullptr;
     if (!Owner || !Owner->getVTableHolder() ||
-        !Owner->getIdentifier().empty() || LocalTypeVTables.contains(Owner)) {
+        !Owner->getIdentifier().empty() || LocalTypeVTables.count(Owner)) {
       continue;
     }
 
