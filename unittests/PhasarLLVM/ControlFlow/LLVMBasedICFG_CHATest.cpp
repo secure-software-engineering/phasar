@@ -134,7 +134,7 @@ TEST(LLVMBasedICFG_CHATest, VirtualCallIntoClassWithLocalLambda) {
   // cannot be found by its DWARF name.
   std::set<std::string> CalleeNames;
   for (const auto *Callee : ICFG.getCalleesOfCallAt(Call)) {
-    CalleeNames.insert(llvm::demangle(Callee->getName()));
+    CalleeNames.insert(llvm::demangle(Callee->getName().str()));
   }
   EXPECT_EQ(CalleeNames,
             (std::set<std::string>{
