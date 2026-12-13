@@ -61,3 +61,13 @@ endforeach(TEST_SRC)
 
 # One pointer has typed and erased debug users in distinct inline contexts.
 generate_ll_file(FILE virtual_receiver_context_o2.cpp O2 DEBUG)
+
+set(OptimizedSources
+	optimized_ops_table_1.c
+	optimized_virtual_call_1.cpp
+)
+
+foreach(TEST_SRC ${OptimizedSources})
+  generate_ll_file(FILE ${TEST_SRC} O2)
+  generate_ll_file(FILE ${TEST_SRC} O2 DEBUG)
+endforeach(TEST_SRC)

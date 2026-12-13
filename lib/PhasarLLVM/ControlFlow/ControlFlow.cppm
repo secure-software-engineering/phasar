@@ -33,6 +33,8 @@ using psr::ICFGBase;
 using psr::isConsistentCall;
 using psr::isHeapAllocatingFunction;
 using psr::isVirtualCall;
+using psr::isVTableDispatch;
+using psr::isVTablePointerLoad;
 using psr::LLVMBasedBackwardCFG;
 using psr::LLVMBasedBackwardICFG;
 using psr::LLVMBasedCallGraph;

@@ -165,6 +165,14 @@ void OTFResolver::resolveFunctionPointer(FunctionSetTy &PossibleTargets,
     return;
   }
 
+  // Optimized code often lacks the receiver's debug type that isVirtualCall()
+  // needs. The code below would then collect every compatible entry of every
+  // aliased vtable, instead of only the called slot.
+  if (isVTableDispatch(CallSite)) {
+    resolveVirtualCall(PossibleTargets, CallSite);
+    return;
+  }
+
   auto PTS = PT.getAliasSet(CallSite->getCalledOperand(), CallSite);
 
   llvm::SmallVector<const llvm::GlobalVariable *, 2> GlobalVariableWL;

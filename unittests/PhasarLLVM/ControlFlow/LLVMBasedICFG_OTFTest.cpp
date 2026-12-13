@@ -5,19 +5,29 @@
 #include "phasar/PhasarLLVM/ControlFlow/LLVMBasedICFG.h"
 #include "phasar/PhasarLLVM/ControlFlow/Resolver/Resolver.h"
 #include "phasar/PhasarLLVM/DB/LLVMProjectIRDB.h"
+#include "phasar/PhasarLLVM/HelperAnalyses.h"
+#include "phasar/PhasarLLVM/HelperAnalysisConfig.h"
 #include "phasar/PhasarLLVM/Pointer/LLVMAliasSet.h"
 #include "phasar/PhasarLLVM/TypeHierarchy/DIBasedTypeHierarchy.h"
 #include "phasar/PhasarLLVM/Utils/LLVMShorthands.h"
+#include "phasar/PhasarLLVM/Utils/VirtualCallUtils.h"
 
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/StringRef.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instruction.h"
+#include "llvm/IR/Instructions.h"
 #include "llvm/Support/raw_ostream.h"
 
 #include "SrcCodeLocationEntry.h"
 #include "TestConfig.h"
 #include "gtest/gtest.h"
+
+#include <optional>
+#include <set>
+#include <string>
+#include <tuple>
 
 using namespace psr;
 using namespace psr::unittest;
@@ -155,6 +165,142 @@ TEST(LLVMBasedICFG_OTFTest,
   }
   EXPECT_EQ(Calls, 1U);
 }
+
+static const llvm::CallBase *getOnlyIndirectCall(const LLVMProjectIRDB &IRDB,
+                                                 llvm::StringRef FunName) {
+  const auto *Fun = IRDB.getFunctionDefinition(FunName);
+  if (!Fun) {
+    ADD_FAILURE() << "No definition of " << FunName.str();
+    return nullptr;
+  }
+
+  const llvm::CallBase *Result = nullptr;
+  for (const auto &Inst : llvm::instructions(Fun)) {
+    const auto *Call = llvm::dyn_cast<llvm::CallBase>(&Inst);
+    if (!Call || !Call->isIndirectCall()) {
+      continue;
+    }
+    if (Result) {
+      ADD_FAILURE() << "More than one indirect call in " << FunName.str();
+      return nullptr;
+    }
+    Result = Call;
+  }
+
+  if (!Result) {
+    ADD_FAILURE() << "No indirect call in " << FunName.str();
+  }
+  return Result;
+}
+
+static std::set<std::string> getCalleeNames(const LLVMBasedICFG &ICFG,
+                                            const llvm::CallBase *Call) {
+  std::set<std::string> Names;
+  for (const auto *Callee : ICFG.getCalleesOfCallAt(Call)) {
+    Names.insert(Callee->getName().str());
+  }
+  return Names;
+}
+
+namespace {
+/// (with debug info, alias analysis backing the OTF resolver)
+using OptimizedCallParam = std::tuple<bool, AliasAnalysisType>;
+
+class OptimizedCallTest : public ::testing::TestWithParam<OptimizedCallParam> {
+protected:
+  /// \p Base is the .ll file name without the `_dbg.ll` / `.ll` suffix.
+  [[nodiscard]] static std::string getFile(llvm::StringRef Base) {
+    return (unittest::PathToLLTestFiles + "call_graphs/" + Base +
+            (std::get<0>(GetParam()) ? "_dbg.ll" : ".ll"))
+        .str();
+  }
+
+  [[nodiscard]] static HelperAnalysisConfig getConfig() {
+    return {
+        .PTATy = std::get<1>(GetParam()),
+        .CGTy = CallGraphAnalysisType::OTF,
+        .AutoGlobalSupport = false,
+    };
+  }
+};
+
+using OptimizedVirtualCallTest = OptimizedCallTest;
+using OptimizedOpsTableTest = OptimizedCallTest;
+} // namespace
+
+static std::string
+printOptimizedCallParam(const ::testing::TestParamInfo<OptimizedCallParam> &I) {
+  return (std::get<0>(I.param) ? "Dbg_" : "NoDbg_") +
+         toString(std::get<1>(I.param));
+}
+
+// AndersenOTF computes its own call graph, but shares the vtable-slot
+// detection. The intra-procedural CFLAnders alias sets cannot see the vtable
+// stores of the optimized fixtures at all.
+static auto getOptimizedCallParams() {
+  return ::testing::Combine(::testing::Bool(),
+                            ::testing::Values(AliasAnalysisType::UnionFind,
+                                              AliasAnalysisType::AndersenOTF));
+}
+
+TEST_P(OptimizedVirtualCallTest, ResolvesFoldedSlotZero) {
+  HelperAnalyses HA(getFile("optimized_virtual_call_1_cpp"), {"main"},
+                    getConfig());
+
+  const auto *Call =
+      getOnlyIndirectCall(HA.getProjectIRDB(), "_Z8callAreaPK5Shape");
+  ASSERT_NE(Call, nullptr);
+  EXPECT_EQ(getVFTIndex(Call), 0U);
+
+  const std::set<std::string> Expected = {
+      "_ZNK6Circle4areaEv",
+      "_ZNK6Square4areaEv",
+  };
+  EXPECT_EQ(getCalleeNames(HA.getICFG(), Call), Expected);
+}
+
+TEST_P(OptimizedVirtualCallTest, ResolvesByteOffsetSlot) {
+  HelperAnalyses HA(getFile("optimized_virtual_call_1_cpp"), {"main"},
+                    getConfig());
+
+  const auto *Call =
+      getOnlyIndirectCall(HA.getProjectIRDB(), "_Z6callIdPK5Shape");
+  ASSERT_NE(Call, nullptr);
+  EXPECT_EQ(getVFTIndex(Call), 2U);
+
+  // Square inherits Shape::id().
+  const std::set<std::string> Expected = {
+      "_ZNK5Shape2idEv",
+      "_ZNK6Circle2idEv",
+  };
+  EXPECT_EQ(getCalleeNames(HA.getICFG(), Call), Expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(LLVMBasedICFG_OTFTest, OptimizedVirtualCallTest,
+                         getOptimizedCallParams(), printOptimizedCallParam);
+
+TEST_P(OptimizedOpsTableTest, KeepsFunctionPointerTargets) {
+  HelperAnalyses HA(getFile("optimized_ops_table_1_c"), {"main"}, getConfig());
+
+  // Same shape as an optimized virtual call, but there is no vtable. The
+  // targets must survive; the analyses may add the other field's functions.
+  const auto *OpenCall = getOnlyIndirectCall(HA.getProjectIRDB(), "callOpen");
+  ASSERT_NE(OpenCall, nullptr);
+  EXPECT_EQ(getVFTIndex(OpenCall), std::nullopt);
+  const auto OpenCallees = getCalleeNames(HA.getICFG(), OpenCall);
+  EXPECT_TRUE(OpenCallees.contains("fileOpen"));
+  EXPECT_TRUE(OpenCallees.contains("sockOpen"));
+
+  const auto *CloseCall = getOnlyIndirectCall(HA.getProjectIRDB(), "callClose");
+  ASSERT_NE(CloseCall, nullptr);
+  EXPECT_EQ(getVFTIndex(CloseCall), std::nullopt);
+  const auto CloseCallees = getCalleeNames(HA.getICFG(), CloseCall);
+  EXPECT_TRUE(CloseCallees.contains("fileClose"));
+  EXPECT_TRUE(CloseCallees.contains("sockClose"));
+}
+
+INSTANTIATE_TEST_SUITE_P(LLVMBasedICFG_OTFTest, OptimizedOpsTableTest,
+                         getOptimizedCallParams(), printOptimizedCallParam);
 
 int main(int Argc, char **Argv) {
   ::testing::InitGoogleTest(&Argc, Argv);
