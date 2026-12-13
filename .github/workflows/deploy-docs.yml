@@ -6,6 +6,9 @@ on:
   #   branches: [ development ]
 permissions:
   contents: write
+concurrency: # Deploy one at a time, in push order
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 jobs:
   build-and-deploy:
     if: github.repository == 'secure-software-engineering/phasar'
@@ -18,7 +21,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           submodules: recursive
 
       - name: Install Phasar Dependencies
@@ -29,8 +31,8 @@ jobs:
       - name: Build Doxygen Docs
         shell: bash
         env:
-          CXX: clang++-16
-          CC: clang-16
+          CXX: clang++-21
+          CC: clang-21
         run: |
            cmake -S . -B build -DPHASAR_BUILD_DOC=ON
            cmake --build ./build --target doc_doxygen

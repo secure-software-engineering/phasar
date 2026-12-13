@@ -1,12 +1,18 @@
 name: Phasar clang-format review runner
 
+# Temporarily disabled: pre-commit.yml already runs clang-format on every PR.
+# To re-enable, restore the trigger below.
 on:
-  pull_request:
-    branches: [ master, development ]
+  workflow_dispatch:
+  # pull_request:
+  #   branches: [ master, development ]
 
 jobs:
   format:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write # Needed by reviewdog/action-suggester to post suggestions
     strategy:
       fail-fast: false
       matrix:

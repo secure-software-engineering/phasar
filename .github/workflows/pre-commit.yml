@@ -2,6 +2,11 @@ name: pre-commit
 
 on:
   pull_request:
+    branches: [ master, development ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pre-commit:
@@ -15,4 +20,4 @@ jobs:
 
     - uses: pre-commit/action@v3.0.1
       with:
-        extra_args: --from-ref origin/development --to-ref HEAD
+        extra_args: --from-ref origin/${{ github.base_ref }} --to-ref HEAD
