@@ -21,6 +21,7 @@ set(PATH_TRACING_FILES
   intra_08.cpp
   intra_09.cpp
   other_01.cpp
+  z3_guard_01.cpp
 )
 
 foreach(TEST_SRC ${PATH_TRACING_FILES})

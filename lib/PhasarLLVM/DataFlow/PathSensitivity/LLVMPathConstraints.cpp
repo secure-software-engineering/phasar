@@ -4,6 +4,7 @@
 #include "phasar/PhasarLLVM/Utils/LLVMShorthands.h"
 
 #include "llvm/Demangle/Demangle.h"
+#include "llvm/IR/Constants.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/IntrinsicInst.h"
 
@@ -17,6 +18,78 @@ LLVMPathConstraints::LLVMPathConstraints(z3::context *Z3Ctx,
   Z3_set_ast_print_mode(getContext(),
                         Z3_ast_print_mode::Z3_PRINT_SMTLIB2_COMPLIANT);
 }
+
+namespace {
+/// Default-deny: true only for values that the encoder translates to a
+/// sort-consistent Int/Bool term without aborting. Everything else (floating
+/// point, bitwise ops, phis, GEPs as values, ...) is rejected.
+bool canEncodeValue(const llvm::Value *V, unsigned Depth) {
+  constexpr unsigned MaxDepth = 32;
+  if (V == nullptr || Depth > MaxDepth) {
+    return false;
+  }
+
+  // The operand handling strips exactly one cast.
+  if (const auto *Cast = llvm::dyn_cast<llvm::CastInst>(V)) {
+    V = Cast->getOperand(0);
+  }
+
+  if (llvm::isa<llvm::ConstantInt>(V)) {
+    return true;
+  }
+  if (llvm::isa<llvm::ConstantData>(V)) {
+    return false;
+  }
+
+  if (const auto *Load = llvm::dyn_cast<llvm::LoadInst>(V)) {
+    const auto *Ptr = Load->getPointerOperand();
+    return Load->getType()->isIntegerTy() &&
+           llvm::isa<llvm::AllocaInst, llvm::GetElementPtrInst>(Ptr);
+  }
+
+  // Div/Rem, shifts and bitwise operations are lowered to bit-vector
+  // operations on Int operands, which yields ill-sorted terms.
+  if (const auto *BinOp = llvm::dyn_cast<llvm::BinaryOperator>(V)) {
+    switch (BinOp->getOpcode()) {
+    case llvm::Instruction::Add:
+    case llvm::Instruction::Sub:
+    case llvm::Instruction::Mul:
+      return BinOp->getType()->isIntegerTy() &&
+             canEncodeValue(BinOp->getOperand(0), Depth + 1) &&
+             canEncodeValue(BinOp->getOperand(1), Depth + 1);
+    default:
+      return false;
+    }
+  }
+
+  if (const auto *Call = llvm::dyn_cast<llvm::CallBase>(V)) {
+    const auto *Callee = Call->getCalledFunction();
+    return Callee && Callee->hasName() &&
+           Callee->getReturnType()->isIntegerTy();
+  }
+
+  return false;
+}
+
+/// Integer comparisons over encodable operands, and the trunc-to-i1 of an
+/// integer load idiom.
+bool canEncodeBranchCondition(const llvm::Value *Cond) {
+  if (const auto *Cmp = llvm::dyn_cast<llvm::CmpInst>(Cond)) {
+    return Cmp->isIntPredicate() && canEncodeValue(Cmp->getOperand(0), 0) &&
+           canEncodeValue(Cmp->getOperand(1), 0);
+  }
+
+  if (const auto *Trunc = llvm::dyn_cast<llvm::TruncInst>(Cond)) {
+    const auto *Load = llvm::dyn_cast<llvm::LoadInst>(Trunc->getOperand(0));
+    return Trunc->getDestTy()->isIntegerTy(1) && Load &&
+           Load->getType()->isIntegerTy() &&
+           llvm::isa<llvm::AllocaInst, llvm::GetElementPtrInst>(
+               Load->getPointerOperand());
+  }
+
+  return false;
+}
+} // namespace
 
 auto LLVMPathConstraints::internalGetConstraintAndVariablesFromEdge(
     const llvm::Instruction *From, const llvm::Instruction *To)
@@ -48,7 +121,17 @@ auto LLVMPathConstraints::internalGetConstraintAndVariablesFromEdge(
   }
 
   if (CF.isBranchTarget(From, To)) {
-    return handleCondBrInst(BI, To);
+    // Dropping the constraint leaves the path unconstrained, which is sound
+    // for feasibility checks. Aborting the process (report_fatal_error) is not.
+    if (!canEncodeBranchCondition(BI->getCondition())) {
+      return std::nullopt;
+    }
+
+    auto CV = handleCondBrInst(BI, To);
+    if (!CV.Constraint.is_bool()) {
+      return std::nullopt;
+    }
+    return CV;
   }
 
   return std::nullopt;
