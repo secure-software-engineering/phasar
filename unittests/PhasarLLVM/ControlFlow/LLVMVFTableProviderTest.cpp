@@ -8,6 +8,7 @@
 #include "llvm/Demangle/Demangle.h"
 #include "llvm/IR/DebugInfoMetadata.h"
 #include "llvm/IR/DerivedTypes.h"
+#include "llvm/IR/GlobalVariable.h"
 #include "llvm/IR/Module.h"
 #include "llvm/IR/Value.h"
 #include "llvm/Support/Casting.h"
@@ -193,6 +194,33 @@ TEST(VTableTest, VTableConstruction_6) {
 
   ASSERT_TRUE(TH.hasVFTable(getType(IRDB, "Base")));
   EXPECT_EQ(TH.getVFTableOrNull(getType(IRDB, "Base"))->size(), 3U);
+}
+
+TEST(VTableTest, ExternalVTableDeclarationHasNoFunctionEntries) {
+  LLVMProjectIRDB IRDB({unittest::PathToLLTestFiles +
+                        "type_hierarchies/type_hierarchy_22_cpp_dbg.ll"});
+  const auto *BaseVTable = IRDB.getModule()->getNamedGlobal("_ZTV4Base");
+  ASSERT_NE(BaseVTable, nullptr);
+  ASSERT_FALSE(BaseVTable->hasInitializer());
+
+  const auto *BaseType = getType(IRDB, "Base");
+  const auto *ChildType = getType(IRDB, "Child");
+  ASSERT_NE(BaseType, nullptr);
+  ASSERT_NE(ChildType, nullptr);
+
+  LLVMVFTableProvider TH(IRDB);
+  EXPECT_EQ(TH.getVFTableGlobal(BaseType), BaseVTable);
+  EXPECT_FALSE(TH.hasVFTable(BaseType));
+  EXPECT_EQ(TH.getVFTableOrNull(BaseType), nullptr);
+
+  ASSERT_TRUE(TH.hasVFTable(ChildType));
+  const auto *ChildVFT = TH.getVFTableOrNull(ChildType);
+  ASSERT_EQ(ChildVFT->size(), 3U);
+  EXPECT_EQ(demangle(ChildVFT->getFunction(0)->getName().str()),
+            "Child::foo()");
+  EXPECT_EQ(demangle(ChildVFT->getFunction(1)->getName().str()), "Base::bar()");
+  EXPECT_EQ(demangle(ChildVFT->getFunction(2)->getName().str()),
+            "Child::baz()");
 }
 } // namespace
 
