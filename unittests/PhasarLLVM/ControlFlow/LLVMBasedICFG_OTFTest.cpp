@@ -202,6 +202,33 @@ static std::set<std::string> getCalleeNames(const LLVMBasedICFG &ICFG,
   return Names;
 }
 
+TEST(LLVMBasedICFG_OTFTest, ExcludesUnrelatedDestructorTargets) {
+  HelperAnalyses HA(unittest::PathToLLTestFiles +
+                        "call_graphs/virtual_receiver_context_o2_cpp_dbg.ll",
+                    {"main"},
+                    {
+                        .PTATy = AliasAnalysisType::UnionFind,
+                        .CGTy = CallGraphAnalysisType::OTF,
+                        .AutoGlobalSupport = false,
+                        .AllowLazyPTS = false,
+                    });
+
+  // The destructor call loads slot 0 of the vtable without a GEP. It must
+  // only reach the complete destructors of api::Target and its subclass,
+  // never the identically shaped classes in namespace unrelated, nor any other
+  // vtable entry.
+  const auto *Call = getOnlyIndirectCall(HA.getProjectIRDB(), "destroy_target");
+  ASSERT_NE(Call, nullptr);
+  EXPECT_EQ(getVFTIndex(Call), 0U);
+
+  // D1 is an alias of D2, so the vtables contain D2.
+  const std::set<std::string> Expected = {
+      "_ZN3api6TargetD2Ev",
+      "_ZN3api12_GLOBAL__N_15LocalD2Ev",
+  };
+  EXPECT_EQ(getCalleeNames(HA.getICFG(), Call), Expected);
+}
+
 namespace {
 /// (with debug info, alias analysis backing the OTF resolver)
 using OptimizedCallParam = std::tuple<bool, AliasAnalysisType>;
