@@ -1,7 +1,9 @@
 #include "phasar/PhasarLLVM/Utils/VirtualCallUtils.h"
 
+#include "llvm/Analysis/MemoryBuiltins.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/Module.h"
 #include "llvm/IR/Operator.h"
 
 using namespace psr;
@@ -90,6 +92,26 @@ bool psr::isConsistentCall(const llvm::CallBase *CallSite,
 
     const auto *ParamTy = Param.getType();
     const auto *ArgTy = ArgOp->getType();
+
+    if (ParamTy->isPointerTy() && ArgTy->isPointerTy()) {
+      // The callee's dereferenceable bytes are a required minimum, not a size
+      // estimate. Reject only if the actual's whole allocation proves that
+      // even the largest possible remaining object is too small. Equal
+      // opaque-pointer types must not make a small object callable as a larger
+      // one.
+      const auto RequiredBytes = Param.getDereferenceableBytes();
+      if (RequiredBytes != 0) {
+        llvm::ObjectSizeOpts SizeOpts;
+        SizeOpts.EvalMode = llvm::ObjectSizeOpts::Mode::Max;
+        uint64_t AvailableBytes = 0;
+        if (llvm::getObjectSize(ArgOp.get(), AvailableBytes,
+                                CallSite->getModule()->getDataLayout(), nullptr,
+                                SizeOpts) &&
+            AvailableBytes < RequiredBytes) {
+          return false;
+        }
+      }
+    }
 
     if (ParamTy == ArgTy) {
       // Trivial equality
