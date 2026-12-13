@@ -44,7 +44,8 @@ static void insertVirtualFunctions(
     std::unordered_map<std::pair<const llvm::DIType *, uint32_t>, LLVMVFTable,
                        PairHash> &Into,
     const llvm::DIType *Type, const llvm::GlobalVariable *VTableGlobal) {
-  if (!VTableGlobal) {
+  // A vtable defined in another translation unit is only declared here.
+  if (!VTableGlobal || !VTableGlobal->hasInitializer()) {
     return;
   }
 

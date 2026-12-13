@@ -23,6 +23,7 @@ set(NoMem2RegSources
   type_hierarchy_19.cpp
   type_hierarchy_20.cpp
   type_hierarchy_21.cpp
+  type_hierarchy_22.cpp
 )
 foreach(TEST_SRC ${NoMem2RegSources})
   generate_ll_file(FILE ${TEST_SRC})
