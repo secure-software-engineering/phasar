@@ -30,7 +30,7 @@ IDEIIAFlowFact::IDEIIAFlowFact(
     const llvm::Value *BaseVal,
     llvm::SmallVector<const llvm::GetElementPtrInst *, KLimit> FieldDesc)
     : BaseVal(BaseVal), FieldDesc(std::move(FieldDesc)) {
-  assert(FieldDesc.size() <= getKLimit() &&
+  assert(this->FieldDesc.size() <= getKLimit() &&
          "Field descriptor exceeds k-limit!");
 }
 

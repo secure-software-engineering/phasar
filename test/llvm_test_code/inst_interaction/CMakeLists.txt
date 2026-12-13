@@ -33,6 +33,7 @@ set(Sources
   rvo_04.cpp
   struct_01.cpp
   struct_02.cpp
+  struct_03.cpp
 )
 
 set(SourcesOpt
