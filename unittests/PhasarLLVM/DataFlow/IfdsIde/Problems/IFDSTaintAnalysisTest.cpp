@@ -216,6 +216,23 @@ TEST_F(IFDSTaintAnalysisTest, TaintTest_Select_03) {
   compare(TaintProblem->Leaks, GroundTruth);
 }
 
+// max idiom compiled with -O1: InstCombine turns the ternary into a call to
+// the llvm.smax intrinsic, whose result must carry the taint of its argument
+TEST_F(IFDSTaintAnalysisTest, TaintTest_Intrinsic_01) {
+  initialize(
+      {PathToLlFiles + "dummy_source_sink/taint_intrinsic_01_cpp_dbg.ll"});
+  IFDSSolver TaintSolver(&*TaintProblem, &HA->getICFG());
+  TaintSolver.solve();
+
+  auto Entry = LineColFun{7, 3, "main"};
+  // Column 0 matches any column: the smax call's column differs across LLVM
+  // versions
+  auto EntryTwo = LineColFunOp{6, 0, "main", llvm::Instruction::Call};
+  GroundTruthTy GroundTruth{{Entry, {EntryTwo}}};
+
+  compare(TaintProblem->Leaks, GroundTruth);
+}
+
 TEST_F(IFDSTaintAnalysisTest, SRetTest_01) {
   initialize({PathToLlFiles + "dummy_source_sink/sret_c_dbg.ll"});
   IFDSSolver TaintSolver(&*TaintProblem, &HA->getICFG());

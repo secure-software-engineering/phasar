@@ -31,6 +31,8 @@
 #include "llvm/IR/InstrTypes.h"
 #include "llvm/IR/Instruction.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/IntrinsicInst.h"
+#include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Value.h"
 #include "llvm/Support/Casting.h"
@@ -438,6 +440,21 @@ auto IFDSTaintAnalysis::getCallToRetFlowFunction(n_t CallSite,
   });
 }
 
+/// Intrinsics whose result is one of, or is computed only from, their value
+/// arguments. Taint on such an argument must flow to the call's result.
+static bool propagatesTaintToResult(llvm::Intrinsic::ID ID) noexcept {
+  switch (ID) {
+  case llvm::Intrinsic::smax:
+  case llvm::Intrinsic::smin:
+  case llvm::Intrinsic::umax:
+  case llvm::Intrinsic::umin:
+  case llvm::Intrinsic::abs:
+    return true;
+  default:
+    return false;
+  }
+}
+
 auto IFDSTaintAnalysis::getSummaryFlowFunction([[maybe_unused]] n_t CallSite,
                                                [[maybe_unused]] f_t DestFun)
     -> FlowFunctionPtrType {
@@ -450,6 +467,22 @@ auto IFDSTaintAnalysis::getSummaryFlowFunction([[maybe_unused]] n_t CallSite,
     return generateFlowIf(CallSite, [CS](d_t Source) {
       return ((Source == CS->getArgOperand(1)) ||
               (Source == CS->getArgOperand(3)));
+    });
+  }
+
+  // min/max/abs intrinsics (e.g. created by InstCombine from `a > b ? a : b`):
+  // the result is one of the value arguments, so taint on an argument flows to
+  // the result. For abs, the second argument is a constant i1 flag, not data.
+  if (const auto *II = llvm::dyn_cast<llvm::IntrinsicInst>(CallSite);
+      II && propagatesTaintToResult(II->getIntrinsicID())) {
+    unsigned NumDataArgs = II->getIntrinsicID() == llvm::Intrinsic::abs ? 1 : 2;
+    return generateFlowIf(CallSite, [II, NumDataArgs](d_t Source) {
+      for (unsigned I = 0; I < NumDataArgs; ++I) {
+        if (Source == II->getArgOperand(I)) {
+          return true;
+        }
+      }
+      return false;
     });
   }
 
