@@ -471,14 +471,14 @@ auto IFDSTaintAnalysis::getSummaryFlowFunction([[maybe_unused]] n_t CallSite,
   }
 
   // min/max/abs intrinsics (e.g. created by InstCombine from `a > b ? a : b`):
-  // the result is one of the value arguments, so taint on an argument flows to
-  // the result. For abs, the second argument is a constant i1 flag, not data.
+  // the result is one of, or computed only from, the arguments, so taint on an
+  // argument flows to the result. Non-data arguments, such as the i1 flag of
+  // abs, are constants and can never be a tainted fact.
   if (const auto *II = llvm::dyn_cast<llvm::IntrinsicInst>(CallSite);
       II && propagatesTaintToResult(II->getIntrinsicID())) {
-    unsigned NumDataArgs = II->getIntrinsicID() == llvm::Intrinsic::abs ? 1 : 2;
-    return generateFlowIf(CallSite, [II, NumDataArgs](d_t Source) {
-      for (unsigned I = 0; I < NumDataArgs; ++I) {
-        if (Source == II->getArgOperand(I)) {
+    return generateFlowIf(CallSite, [II](d_t Source) {
+      for (const auto &Arg : II->args()) {
+        if (Arg.get() == Source) {
           return true;
         }
       }
