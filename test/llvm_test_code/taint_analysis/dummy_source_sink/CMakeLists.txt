@@ -31,6 +31,7 @@ set(taint_tests_opt
   taint_select_01.cpp
   taint_select_02.cpp
   taint_select_03.cpp
+  taint_intrinsic_01.cpp
 )
 
 
